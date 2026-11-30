@@ -34,5 +34,49 @@ jobs:
             **/.htaccess
             **/.DS_Store
 
-  # Cuando existan las carpetas cobra-core/ y cobra-theme/ agregamos aquí sus pasos,
-  # con server-dir: public_html/wp-content/plugins/cobra-core/ y public_html/wp-content/themes/cobra/
+  # WordPress de producción (cobraproducciones.cl). Cada job sube solo su carpeta.
+  plugin:
+    name: Plugin cobra-core → wp-content/plugins/cobra-core
+    runs-on: ubuntu-latest
+    needs: prototipo
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v4
+
+      - name: Subir cobra-core
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./cobra-core/
+          server-dir: public_html/wp-content/plugins/cobra-core/
+          state-name: .ftp-deploy-plugin.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+
+  tema:
+    name: Tema cobra → wp-content/themes/cobra
+    runs-on: ubuntu-latest
+    needs: prototipo
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v4
+
+      - name: Subir cobra-theme
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./cobra-theme/
+          server-dir: public_html/wp-content/themes/cobra/
+          state-name: .ftp-deploy-tema.json
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store

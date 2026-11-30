@@ -1,0 +1,2 @@
+Imágenes del prototipo v4 que usa "Cobra › Ajustes › Cargar contenido inicial".
+Se copian a la Biblioteca de medios una sola vez. Se pueden borrar de aquí cuando el sitio tenga su contenido real.
