@@ -131,7 +131,7 @@ while ( have_posts() ) :
 				<div class="caja">
 					<h3>¿Quieres contactar a su equipo?</h3>
 					<p class="texto-secundario" style="margin:0 0 14px">Para combates, prensa o auspicios.</p>
-					<a class="btn btn-rojo" href="<?php echo esc_url( add_query_arg( 'motivo', rawurlencode( 'Manager o entrenador' ), home_url( '/' ) ) . '#contacto' ); ?>">Contactar</a>
+					<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_contacto_url( 'Manager o entrenador' ) ); ?>">Contactar</a>
 				</div>
 			</aside>
 		</div>

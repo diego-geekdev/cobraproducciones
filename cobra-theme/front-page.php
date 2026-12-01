@@ -1,7 +1,7 @@
 <?php
 /**
- * Portada: hero, próximo evento, eventos, Cobra, boxeadores, clínicas, Cristián,
- * noticias, galería, sponsors y contacto.
+ * Portada liviana: hero, próximo evento, eventos y boxeadores, y adelantos de
+ * Clínicas, Nosotros, Prensa, Sponsors y Contacto que llevan a su propia página.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
@@ -14,7 +14,7 @@ if ( ! cobra_t_activo() ) {
 
 $destacado  = cobra_evento_destacado();
 $proximos   = cobra_eventos( 'proximos' );
-$realizados = cobra_eventos( 'realizados', 8 );
+$realizados = cobra_eventos( 'realizados', 4 );
 $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 ?>
 
@@ -37,7 +37,7 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 		<p class="hero-bajada"><?php echo esc_html( cobra_opcion( 'hero_bajada' ) ); ?></p>
 		<div class="botones">
 			<a class="btn btn-rojo" href="#eventos">Próximos eventos</a>
-			<a class="btn btn-borde" href="#cobra">Conoce Cobra</a>
+			<a class="btn btn-borde" href="<?php echo esc_url( cobra_t_url( 'nosotros' ) ); ?>">Conoce Cobra</a>
 		</div>
 		<?php if ( $destacado ) : ?>
 			<?php $iso = cobra_fecha_iso( $destacado->ID ); ?>
@@ -94,7 +94,7 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 						<a class="btn btn-rojo" href="<?php echo esc_url( $ent_url ); ?>" target="_blank" rel="noopener">Comprar entradas</a>
 					<?php else : ?>
 						<?php $wa = cobra_t_whatsapp( 'Hola Cobra, avísenme cuando salgan las entradas de ' . get_the_title( $destacado ) ); ?>
-						<a class="btn btn-rojo" href="<?php echo esc_url( $wa ? $wa : '#contacto' ); ?>"<?php echo $wa ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( cobra_opcion( 'hero_aviso' ) ); ?></a>
+						<a class="btn btn-rojo" href="<?php echo esc_url( $wa ? $wa : cobra_t_contacto_url( 'Evento' ) ); ?>"<?php echo $wa ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( cobra_opcion( 'hero_aviso' ) ); ?></a>
 					<?php endif; ?>
 					<a class="btn btn-borde" href="<?php echo esc_url( get_permalink( $destacado ) ); ?>">Ver el evento</a>
 				</div>
@@ -142,39 +142,22 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 	</div>
 </section>
 
-<!-- COBRA / FILOSOFÍA -->
-<section class="seccion filosofia" id="cobra" aria-labelledby="cobra-titulo">
-	<img class="marca-agua" src="<?php echo esc_url( cobra_t_img( 'simbolo-rojo.png' ) ); ?>" alt="">
-	<div class="contenedor">
-		<h2 id="cobra-titulo" class="sr-only"><?php bloginfo( 'name' ); ?></h2>
-		<p class="cita-marca"><?php echo cobra_t_enfasis( cobra_opcion( 'cita' ) ); // phpcs:ignore ?></p>
-		<p class="intro-cobra"><?php echo esc_html( cobra_opcion( 'intro' ) ); ?></p>
-		<div class="valores">
-			<?php foreach ( cobra_opcion_pares( 'valores' ) as $v ) : ?>
-				<div class="valor"><h3><?php echo esc_html( $v[0] ); ?></h3><p><?php echo esc_html( $v[1] ); ?></p></div>
-			<?php endforeach; ?>
-		</div>
-		<?php if ( cobra_opcion( 'cobra_url' ) ) : ?>
-			<p style="margin-top:44px"><a class="btn btn-borde" href="<?php echo esc_url( cobra_opcion( 'cobra_url' ) ); ?>">Conoce Cobra Producciones</a></p>
-		<?php endif; ?>
-	</div>
-</section>
-
 <!-- BOXEADORES -->
 <?php
-$boxeadores = get_posts( array( 'post_type' => 'cobra_boxeador', 'numberposts' => 8 ) );
+$boxeadores = get_posts( array( 'post_type' => 'cobra_boxeador', 'numberposts' => 20 ) );
 usort( $boxeadores, function ( $a, $b ) {
 	return (int) cobra_campo( $a->ID, 'orden', 99 ) - (int) cobra_campo( $b->ID, 'orden', 99 );
 } );
+$boxeadores = array_slice( $boxeadores, 0, 4 );
 ?>
-<section class="seccion oscura" id="boxeadores" aria-labelledby="boxeadores-titulo">
+<section class="seccion" id="boxeadores" aria-labelledby="boxeadores-titulo">
 	<div class="contenedor">
 		<div class="seccion-cabeza">
 			<div>
 				<h2 id="boxeadores-titulo">Boxeadores Cobra</h2>
 				<p><?php echo esc_html( cobra_opcion( 'box_bajada' ) ); ?></p>
 			</div>
-			<a class="btn btn-texto" href="<?php echo esc_url( get_post_type_archive_link( 'cobra_boxeador' ) ); ?>">Ver todos los boxeadores</a>
+			<a class="btn btn-texto" href="<?php echo esc_url( cobra_t_url( 'boxeadores' ) ); ?>">Ver todos los boxeadores</a>
 		</div>
 		<div class="grilla-boxeadores">
 			<?php
@@ -189,49 +172,50 @@ usort( $boxeadores, function ( $a, $b ) {
 	</div>
 </section>
 
-<?php get_template_part( 'template-parts/seccion-clinicas' ); ?>
-
-<!-- CRISTIÁN -->
-<section class="seccion" id="cristian" aria-labelledby="cristian-titulo">
-	<div class="contenedor bloque-dividido">
-		<?php $foto = (int) cobra_opcion( 'cri_foto' ); ?>
-		<div class="retrato<?php echo $foto ? '' : ' foto-pendiente'; ?>">
-			<?php
-			if ( $foto ) {
-				echo wp_get_attachment_image( $foto, 'cobra-retrato', false, array( 'alt' => cobra_opcion( 'cri_nombre' ), 'loading' => 'lazy' ) );
-			}
-			?>
+<!-- CLÍNICAS (adelanto) -->
+<?php $modalidades = cobra_terminos( 'cobra_modalidad' ); ?>
+<section class="seccion seccion-blanca adelanto" id="clinicas" aria-labelledby="clinicas-titulo">
+	<div class="contenedor adelanto-grid">
+		<div>
+			<p class="antetitulo">Psicología del deporte</p>
+			<h2 id="clinicas-titulo"><?php echo esc_html( cobra_opcion( 'cli_titulo' ) ); ?></h2>
 		</div>
 		<div>
-			<p class="fundada">Fundada por</p>
-			<h2 id="cristian-titulo"><?php echo esc_html( cobra_opcion( 'cri_nombre' ) ); ?></h2>
-			<div class="roles">
-				<?php foreach ( array_filter( array_map( 'trim', explode( ',', cobra_opcion( 'cri_roles' ) ) ) ) as $r ) : ?>
-					<span><?php echo esc_html( $r ); ?></span>
-				<?php endforeach; ?>
-			</div>
-			<p><?php echo esc_html( cobra_opcion( 'cri_texto' ) ); ?></p>
-			<?php if ( cobra_opcion( 'cri_url' ) ) : ?>
-				<a class="btn btn-borde" href="<?php echo esc_url( cobra_opcion( 'cri_url' ) ); ?>">Conoce a Cristián</a>
+			<p class="adelanto-texto"><?php echo esc_html( cobra_opcion( 'cli_bajada' ) ); ?></p>
+			<?php if ( $modalidades ) : ?>
+				<ul class="temas"><?php foreach ( $modalidades as $m ) : ?><li><?php echo esc_html( $m->name ); ?></li><?php endforeach; ?></ul>
 			<?php endif; ?>
+			<div class="botones">
+				<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'clinicas' ) ); ?>#solicitar-clinica">Solicitar clínica</a>
+				<a class="btn btn-borde" href="<?php echo esc_url( cobra_t_url( 'clinicas' ) ); ?>">Conoce las clínicas</a>
+			</div>
 		</div>
 	</div>
 </section>
 
-<!-- NOTICIAS -->
+<!-- NOSOTROS (adelanto) -->
+<section class="seccion filosofia adelanto" id="cobra" aria-labelledby="cobra-titulo">
+	<img class="marca-agua" src="<?php echo esc_url( cobra_t_img( 'simbolo-rojo.png' ) ); ?>" alt="">
+	<div class="contenedor">
+		<h2 id="cobra-titulo" class="sr-only">Nosotros</h2>
+		<p class="cita-marca"><?php echo cobra_t_enfasis( cobra_opcion( 'cita' ) ); // phpcs:ignore ?></p>
+		<p class="intro-cobra"><?php echo esc_html( cobra_opcion( 'intro' ) ); ?></p>
+		<p class="fundada-linea">Fundada por <strong><?php echo esc_html( cobra_opcion( 'cri_nombre' ) ); ?></strong>, exboxeador profesional y psicólogo del deporte.</p>
+		<a class="btn btn-borde" href="<?php echo esc_url( cobra_t_url( 'nosotros' ) ); ?>">Conoce Cobra</a>
+	</div>
+</section>
+
+<!-- PRENSA (adelanto) -->
 <?php $noticias = get_posts( array( 'post_type' => 'post', 'numberposts' => 3 ) ); ?>
 <?php if ( $noticias ) : ?>
-	<section class="seccion" id="noticias" aria-labelledby="noticias-titulo">
+	<section class="seccion oscura" id="noticias" aria-labelledby="noticias-titulo">
 		<div class="contenedor">
 			<div class="seccion-cabeza">
 				<div>
-					<h2 id="noticias-titulo">Noticias y prensa</h2>
-					<p>Carteleras, resultados, pesajes, entrevistas y comunicados oficiales.</p>
+					<h2 id="noticias-titulo">Prensa</h2>
+					<p>Carteleras, resultados, pesajes, entrevistas y fotos.</p>
 				</div>
-				<?php $blog = get_option( 'page_for_posts' ); ?>
-				<?php if ( $blog ) : ?>
-					<a class="btn btn-texto" href="<?php echo esc_url( get_permalink( $blog ) ); ?>">Ver todas las noticias</a>
-				<?php endif; ?>
+				<a class="btn btn-texto" href="<?php echo esc_url( cobra_t_url( 'prensa' ) ); ?>">Ver noticias y galería</a>
 			</div>
 			<div class="grilla-noticias">
 				<?php
@@ -244,28 +228,35 @@ usort( $boxeadores, function ( $a, $b ) {
 	</section>
 <?php endif; ?>
 
-<!-- GALERÍA -->
-<?php
-$album = get_posts( array( 'post_type' => 'cobra_album', 'numberposts' => 1 ) );
-$fotos = $album ? array_slice( cobra_t_fotos_album( $album[0]->ID ), 0, 6 ) : array();
-?>
-<?php if ( $fotos ) : ?>
-	<section class="seccion oscura" id="galeria" aria-labelledby="galeria-titulo">
-		<div class="contenedor">
-			<div class="seccion-cabeza">
-				<div>
-					<h2 id="galeria-titulo">Galería</h2>
-					<p>Veladas, pesajes, entrenamientos y clínicas. Toca una foto para verla en grande.</p>
-				</div>
-				<a class="btn btn-texto" href="<?php echo esc_url( get_post_type_archive_link( 'cobra_album' ) ); ?>">Ver todos los álbumes</a>
+<!-- SPONSORS (adelanto) -->
+<?php $sponsors = get_posts( array( 'post_type' => 'cobra_sponsor', 'numberposts' => 60, 'orderby' => 'menu_order title', 'order' => 'ASC', 'fields' => 'ids' ) ); ?>
+<section class="seccion" id="sponsors" aria-labelledby="sponsors-titulo">
+	<div class="contenedor">
+		<div class="seccion-cabeza">
+			<div>
+				<h2 id="sponsors-titulo"><?php echo esc_html( cobra_opcion( 'spo_titulo' ) ); ?></h2>
+				<p><?php echo esc_html( cobra_opcion( 'spo_bajada' ) ); ?></p>
 			</div>
-			<?php cobra_t_galeria( $fotos, get_the_title( $album[0] ) ); ?>
+			<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'sponsors' ) ); ?>">Quiero ser sponsor</a>
 		</div>
-	</section>
-<?php endif; ?>
+		<?php cobra_t_carrusel( $sponsors ); ?>
+	</div>
+</section>
 
-<?php get_template_part( 'template-parts/seccion-sponsors' ); ?>
-<?php get_template_part( 'template-parts/seccion-contacto' ); ?>
+<!-- CONTACTO (banda) -->
+<?php $wa = cobra_t_whatsapp(); ?>
+<section class="seccion oscura banda-cta" id="contacto" aria-labelledby="contacto-titulo">
+	<div class="contenedor">
+		<h2 id="contacto-titulo"><?php echo esc_html( cobra_opcion( 'con_titulo' ) ); ?></h2>
+		<p class="texto-secundario"><?php echo esc_html( cobra_opcion( 'con_bajada' ) ); ?></p>
+		<div class="botones">
+			<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_contacto_url() ); ?>">Escríbenos</a>
+			<?php if ( $wa ) : ?>
+				<a class="btn btn-borde" href="<?php echo esc_url( $wa ); ?>" target="_blank" rel="noopener">WhatsApp</a>
+			<?php endif; ?>
+		</div>
+	</div>
+</section>
 
 <?php
 get_footer();

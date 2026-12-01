@@ -21,6 +21,73 @@ function cobra_t_ancla( $ancla ) {
 	return is_front_page() ? '#' . $ancla : home_url( '/#' . $ancla );
 }
 
+/** Páginas propias del sitio: slug → título, plantilla y texto inicial. */
+function cobra_t_paginas() {
+	return array(
+		'nosotros' => array( 'Nosotros', 'templates/nosotros.php' ),
+		'clinicas' => array( 'Clínicas', 'templates/clinicas.php' ),
+		'sponsors' => array( 'Sponsors', 'templates/sponsors.php' ),
+		'prensa'   => array( 'Prensa', 'templates/prensa.php' ),
+		'noticias' => array( 'Noticias', '' ),
+		'contacto' => array( 'Contacto', 'templates/contacto.php' ),
+	);
+}
+
+/**
+ * URL de cada destino del sitio. Usa la página si existe; si no, la sección de la portada.
+ * Claves: eventos, boxeadores, galeria, noticias, proximo y las de cobra_t_paginas().
+ */
+function cobra_t_url( $clave ) {
+	static $cache = array();
+	if ( isset( $cache[ $clave ] ) ) {
+		return $cache[ $clave ];
+	}
+	$url = '';
+	if ( 'eventos' === $clave || 'boxeadores' === $clave || 'galeria' === $clave ) {
+		$tipo = array( 'eventos' => 'cobra_evento', 'boxeadores' => 'cobra_boxeador', 'galeria' => 'cobra_album' )[ $clave ];
+		$url  = post_type_exists( $tipo ) ? get_post_type_archive_link( $tipo ) : '';
+	} elseif ( 'proximo' === $clave ) {
+		$e   = function_exists( 'cobra_evento_destacado' ) ? cobra_evento_destacado() : null;
+		$url = $e ? get_permalink( $e ) : cobra_t_url( 'eventos' );
+	} elseif ( 'noticias' === $clave && get_option( 'page_for_posts' ) ) {
+		$url = get_permalink( get_option( 'page_for_posts' ) );
+	} else {
+		$pag = get_page_by_path( $clave );
+		$url = ( $pag && 'publish' === $pag->post_status ) ? get_permalink( $pag ) : '';
+	}
+	if ( ! $url ) {
+		$url = cobra_t_ancla( $clave );
+	}
+	return $cache[ $clave ] = $url; // phpcs:ignore
+}
+
+/** Enlace al formulario de contacto con el motivo ya elegido. */
+function cobra_t_contacto_url( $motivo = '' ) {
+	$base = cobra_t_url( 'contacto' );
+	$hash = '';
+	if ( false !== strpos( $base, '#' ) ) {
+		list( $base, $hash ) = explode( '#', $base, 2 );
+	}
+	$url = $motivo ? add_query_arg( 'motivo', rawurlencode( $motivo ), $base ) : $base;
+	return $url . '#' . ( $hash ? $hash : 'formulario' );
+}
+
+/** ¿Estamos en esta sección? (para marcar el menú). */
+function cobra_t_actual( $clave ) {
+	switch ( $clave ) {
+		case 'eventos':
+			return is_post_type_archive( 'cobra_evento' ) || is_singular( 'cobra_evento' );
+		case 'boxeadores':
+			return is_post_type_archive( 'cobra_boxeador' ) || is_singular( 'cobra_boxeador' );
+		case 'clinicas':
+			return is_page( 'clinicas' ) || is_singular( 'cobra_clinica' );
+		case 'prensa':
+			return is_page( 'prensa' ) || is_home() || is_singular( 'post' ) || is_category() || is_post_type_archive( 'cobra_album' ) || is_singular( 'cobra_album' ) || is_tax( 'cobra_tipo_album' );
+		default:
+			return is_page( $clave );
+	}
+}
+
 function cobra_t_logo() {
 	$id = get_theme_mod( 'custom_logo' );
 	if ( $id ) {
@@ -30,18 +97,29 @@ function cobra_t_logo() {
 	}
 }
 
-/** Menú principal: el de Apariencia › Menús o, si no hay, las secciones del diseño. */
+/** Menú principal: el de Apariencia › Menús o, si no hay, las secciones del sitio. */
+function cobra_t_menu_items() {
+	return array(
+		'eventos'    => 'Eventos',
+		'boxeadores' => 'Boxeadores',
+		'clinicas'   => 'Clínicas',
+		'sponsors'   => 'Sponsors',
+		'prensa'     => 'Prensa',
+		'nosotros'   => 'Nosotros',
+	);
+}
+
 function cobra_t_menu() {
+	$cta = '<li class="nav-cta-item"><a class="nav-cta" href="' . esc_url( cobra_t_url( 'contacto' ) ) . '"' . ( cobra_t_actual( 'contacto' ) ? ' aria-current="page"' : '' ) . '>Contacto</a></li>';
 	if ( has_nav_menu( 'principal' ) ) {
-		wp_nav_menu( array( 'theme_location' => 'principal', 'container' => false, 'depth' => 1, 'items_wrap' => '<ul>%3$s<li><a class="nav-cta" href="' . esc_url( cobra_t_ancla( 'proximo' ) ) . '">Próximo evento</a></li></ul>' ) );
+		wp_nav_menu( array( 'theme_location' => 'principal', 'container' => false, 'depth' => 1, 'items_wrap' => '<ul>%3$s' . $cta . '</ul>' ) );
 		return;
 	}
-	$items = array( 'cobra' => 'Cobra', 'eventos' => 'Eventos', 'boxeadores' => 'Boxeadores', 'clinicas' => 'Clínicas', 'cristian' => 'Cristián Salas', 'noticias' => 'Noticias', 'galeria' => 'Galería', 'sponsors' => 'Sponsors', 'contacto' => 'Contacto' );
 	echo '<ul>';
-	foreach ( $items as $a => $t ) {
-		echo '<li><a href="' . esc_url( cobra_t_ancla( $a ) ) . '">' . esc_html( $t ) . '</a></li>';
+	foreach ( cobra_t_menu_items() as $k => $t ) {
+		echo '<li><a href="' . esc_url( cobra_t_url( $k ) ) . '"' . ( cobra_t_actual( $k ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $t ) . '</a></li>';
 	}
-	echo '<li><a class="nav-cta" href="' . esc_url( cobra_t_ancla( 'proximo' ) ) . '">Próximo evento</a></li></ul>';
+	echo $cta . '</ul>'; // phpcs:ignore
 }
 
 function cobra_t_redes() {
@@ -218,9 +296,9 @@ function cobra_t_visor() {
 	echo '<div class="visor" role="dialog" aria-modal="true" aria-label="Foto ampliada"><img src="" alt=""><button class="cerrar" aria-label="Cerrar">✕</button><button class="ant" aria-label="Foto anterior">‹</button><button class="sig" aria-label="Foto siguiente">›</button><p class="contador"></p></div>';
 }
 
-function cobra_t_form_contacto() {
+function cobra_t_form_contacto( $motivo = '' ) {
 	$motivos = array( 'Soy boxeador', 'Manager o entrenador', 'Quiero ser sponsor', 'Medio de comunicación', 'Organización deportiva', 'Club o gimnasio', 'Solicitud de clínica', 'Evento', 'Otro' );
-	$pre     = isset( $_GET['motivo'] ) ? sanitize_text_field( wp_unslash( $_GET['motivo'] ) ) : ''; // phpcs:ignore
+	$pre     = $motivo ? $motivo : ( isset( $_GET['motivo'] ) ? sanitize_text_field( wp_unslash( $_GET['motivo'] ) ) : '' ); // phpcs:ignore
 	?>
 	<form class="formulario" id="form-contacto" novalidate data-cobra-form data-endpoint="<?php echo cobra_t_activo() ? esc_url( rest_url( 'cobra/v1/enviar' ) ) : ''; ?>">
 		<?php cobra_t_activo() && cobra_form_ocultos( 'contacto' ); ?>

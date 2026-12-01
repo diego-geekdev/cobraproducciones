@@ -130,21 +130,6 @@ add_action( 'save_post_cobra_solicitud', function ( $id ) {
 	update_post_meta( $id, '_cobra_atendida', empty( $_POST['cobra_atendida'] ) ? '' : '1' );
 } );
 
-// Burbuja con solicitudes nuevas en el menú.
-add_action( 'admin_menu', function () {
-	global $menu;
-	$n = get_posts( array( 'post_type' => 'cobra_solicitud', 'numberposts' => 99, 'fields' => 'ids', 'meta_query' => array( array( 'key' => '_cobra_atendida', 'compare' => 'NOT EXISTS' ) ) ) );
-	$n = count( $n );
-	if ( ! $n ) {
-		return;
-	}
-	foreach ( (array) $menu as $i => $m ) {
-		if ( isset( $m[2] ) && 'edit.php?post_type=cobra_solicitud' === $m[2] ) {
-			$menu[ $i ][0] .= ' <span class="awaiting-mod">' . (int) $n . '</span>'; // phpcs:ignore
-		}
-	}
-}, 99 );
-
 // Orden de boxeadores y sponsors en la portada.
 add_action( 'pre_get_posts', function ( $q ) {
 	if ( is_admin() || ! $q->is_main_query() ) {

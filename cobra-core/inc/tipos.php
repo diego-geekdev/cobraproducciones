@@ -33,8 +33,7 @@ function cobra_registrar_tipos() {
 		'public'        => true,
 		'has_archive'   => 'eventos',
 		'rewrite'       => array( 'slug' => 'eventos', 'with_front' => false ),
-		'menu_icon'     => 'dashicons-tickets-alt',
-		'menu_position' => 5,
+		'show_in_menu'  => 'cobra',
 		'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
 		'show_in_rest'  => true,
 	) ) );
@@ -43,7 +42,7 @@ function cobra_registrar_tipos() {
 		'labels'             => cobra_etiquetas( 'Combate', 'Combates' ),
 		'public'             => false,
 		'show_ui'            => true,
-		'show_in_menu'       => 'edit.php?post_type=cobra_evento',
+		'show_in_menu'       => 'cobra',
 		'publicly_queryable' => false,
 		'supports'           => array( 'title' ),
 	) ) );
@@ -53,8 +52,7 @@ function cobra_registrar_tipos() {
 		'public'        => true,
 		'has_archive'   => 'boxeadores',
 		'rewrite'       => array( 'slug' => 'boxeadores', 'with_front' => false ),
-		'menu_icon'     => 'dashicons-groups',
-		'menu_position' => 6,
+		'show_in_menu'  => 'cobra',
 		'supports'      => array( 'title', 'editor', 'thumbnail', 'revisions' ),
 		'show_in_rest'  => true,
 	) ) );
@@ -64,8 +62,7 @@ function cobra_registrar_tipos() {
 		'public'        => true,
 		'has_archive'   => false,
 		'rewrite'       => array( 'slug' => 'clinica', 'with_front' => false ),
-		'menu_icon'     => 'dashicons-welcome-learn-more',
-		'menu_position' => 7,
+		'show_in_menu'  => 'cobra',
 		'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail' ),
 		'show_in_rest'  => true,
 	) ) );
@@ -75,8 +72,7 @@ function cobra_registrar_tipos() {
 		'public'             => false,
 		'show_ui'            => true,
 		'publicly_queryable' => false,
-		'menu_icon'          => 'dashicons-star-filled',
-		'menu_position'      => 8,
+		'show_in_menu'  => 'cobra',
 		'supports'           => array( 'title', 'thumbnail', 'page-attributes' ),
 	) ) );
 
@@ -86,8 +82,7 @@ function cobra_registrar_tipos() {
 		'public'        => true,
 		'has_archive'   => 'galeria',
 		'rewrite'       => array( 'slug' => 'galeria', 'with_front' => false ),
-		'menu_icon'     => 'dashicons-format-gallery',
-		'menu_position' => 9,
+		'show_in_menu'  => 'cobra',
 		'supports'      => array( 'title', 'thumbnail' ),
 		'show_in_rest'  => true,
 	) );
@@ -98,8 +93,7 @@ function cobra_registrar_tipos() {
 		'show_ui'            => true,
 		'publicly_queryable' => false,
 		'exclude_from_search' => true,
-		'menu_icon'          => 'dashicons-email-alt',
-		'menu_position'      => 4,
+		'show_in_menu'  => 'cobra',
 		'supports'           => array( 'title' ),
 		'capabilities'       => array( 'create_posts' => 'do_not_allow' ),
 	) ) );

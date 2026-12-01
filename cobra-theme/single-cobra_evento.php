@@ -81,7 +81,7 @@ while ( have_posts() ) :
 					<?php if ( ! $fin && cobra_campo( $id, 'entradas_url' ) ) : ?>
 						<a class="btn btn-rojo" href="<?php echo esc_url( cobra_campo( $id, 'entradas_url' ) ); ?>" target="_blank" rel="noopener">Comprar entradas</a>
 					<?php else : ?>
-						<a class="btn btn-rojo" href="<?php echo esc_url( home_url( '/#proximo' ) ); ?>">Ver el próximo evento</a>
+						<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'proximo' ) ); ?>">Ver el próximo evento</a>
 					<?php endif; ?>
 				</div>
 				<div class="caja">
@@ -94,7 +94,7 @@ while ( have_posts() ) :
 				<div class="caja">
 					<h3>Prensa</h3>
 					<p class="texto-secundario" style="margin:0 0 14px">Fotos en alta resolución y acreditaciones para medios.</p>
-					<a class="btn btn-texto" href="<?php echo esc_url( add_query_arg( 'motivo', rawurlencode( 'Medio de comunicación' ), home_url( '/' ) ) . '#contacto' ); ?>">Contactar a prensa</a>
+					<a class="btn btn-texto" href="<?php echo esc_url( cobra_t_contacto_url( 'Medio de comunicación' ) ); ?>">Contactar a prensa</a>
 				</div>
 			</aside>
 		</div>

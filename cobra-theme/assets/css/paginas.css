@@ -1,0 +1,41 @@
+/* Cobra · v1.1 · Menú corto, páginas propias y portada más liviana.
+   Se carga después de estilos.css. */
+
+/* Menú: 6 enlaces + Contacto, en una línea hasta 961 px */
+.nav ul { gap: 28px; }
+.nav a { font-size: 16px; padding: 6px 0; }
+.nav .nav-cta { padding: 9px 18px; margin-left: 4px; }
+.nav .nav-cta[aria-current="page"] { box-shadow: none; }
+@media (min-width: 961px) and (max-width: 1120px) {
+  .nav-toggle { display: none; }
+  .nav { position: static; display: block; background: none; border: 0; max-height: none; overflow: visible; }
+  .nav ul { flex-direction: row; align-items: center; gap: 24px; padding: 0; }
+  .nav a { display: inline; padding: 6px 0; border-bottom: 0; font-size: 16px; }
+  .nav a:hover, .nav a[aria-current="page"] { color: var(--blanco); box-shadow: 0 2px 0 var(--rojo); }
+  .nav .nav-cta { margin-top: 0; }
+  .nav .nav-cta:hover, .nav .nav-cta[aria-current="page"] { box-shadow: none; }
+}
+
+/* ======================================================================
+   v1.1 · Páginas propias y portada más liviana
+   ====================================================================== */
+.bajada-pagina { color: var(--gris); font-size: clamp(17px, 2vw, 20px); max-width: 56ch; margin: 18px 0 0; }
+.subtitulo-chico { font-size: clamp(28px, 3.4vw, 40px); }
+.antetitulo { color: var(--rojo); font-weight: 600; margin: 0 0 10px; }
+.seccion-blanca .antetitulo { color: #C00510; }
+
+/* Adelantos de la portada: menos texto, un solo paso siguiente */
+.adelanto-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(24px, 6vw, 80px); align-items: end; }
+@media (max-width: 860px) { .adelanto-grid { grid-template-columns: minmax(0, 1fr); align-items: start; } }
+.adelanto-grid h2 { max-width: 12ch; }
+.adelanto-texto { font-size: 18px; margin: 0 0 18px; max-width: 52ch; }
+.adelanto .temas { margin: 0 0 28px; }
+.filosofia.adelanto .intro-cobra { margin-bottom: 18px; }
+.fundada-linea { color: var(--gris); margin: 0 0 28px; max-width: 60ch; }
+.fundada-linea strong { color: var(--blanco); font-weight: 600; }
+
+/* Banda final con una llamada a la acción */
+.banda-cta { text-align: center; }
+.banda-cta h2 { margin-bottom: 12px; }
+.banda-cta p { max-width: 52ch; margin: 0 auto 28px; }
+.banda-cta .botones { justify-content: center; }

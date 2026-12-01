@@ -20,11 +20,10 @@ function cobra_t_opciones_campos() {
 			'hero_imagen' => array( 'Foto de fondo', 'imagen', '', 'Horizontal, mínimo 1920 px de ancho.' ),
 			'hero_aviso'  => array( 'Texto del botón "próximo evento" cuando no hay fecha', 'text', 'Avísame cuando salgan las entradas', '' ),
 		),
-		'Cobra (filosofía)' => array(
+		'Nosotros (filosofía)' => array(
 			'cita'    => array( 'Frase de marca', 'text', 'Donde el boxeo se transforma en *espectáculo, desarrollo y oportunidades.*', 'Lo que va entre *asteriscos* sale en rojo.' ),
 			'intro'   => array( 'Texto', 'textarea', 'Cobra Producciones nace desde el boxeo y para el boxeo: desarrolla eventos profesionales, potencia nuevos talentos y genera oportunidades para boxeadores que buscan proyectar sus carreras dentro y fuera de Chile.', '' ),
 			'valores' => array( 'Valores', 'textarea', "Coraje | Enfrentar desafíos y promover oportunidades competitivas.\nEstrategia | Planificación, criterio deportivo y producción profesional.\nAgresividad deportiva | Energía, intensidad y determinación dentro del marco del deporte.\nFortaleza mental | Preparación, disciplina, resiliencia y control emocional.\nCorazón incansable | Compromiso, perseverancia y pasión por el boxeo.", 'Uno por línea: Título | texto' ),
-			'cobra_url' => array( 'Botón "Conoce Cobra" lleva a', 'text', '', 'Enlace a la página institucional. Vacío = sin botón.' ),
 		),
 		'Boxeadores' => array(
 			'box_bajada' => array( 'Bajada', 'text', 'Talentos nuevos y boxeadores consolidados. Cada uno con su récord, historial y próxima pelea.', '' ),
@@ -34,12 +33,11 @@ function cobra_t_opciones_campos() {
 			'cli_bajada' => array( 'Bajada', 'textarea', 'Clínicas de Psicología del Deporte aplicadas al boxeo y a los deportes de combate, para gimnasios, clubes, federaciones y organizaciones deportivas.', '' ),
 			'cli_temas'  => array( 'Temáticas destacadas', 'textarea', "Ansiedad precompetitiva\nConcentración y foco\nControl emocional\nVisualización\nRutinas precompetitivas\nManejo de la derrota\nCorte de peso\nComunicación entrenador-deportista", 'Una por línea. La lista completa del formulario está en Clínicas › Temas.' ),
 		),
-		'Cristián Salas' => array(
+		'Cristián Salas (página Nosotros)' => array(
 			'cri_nombre' => array( 'Nombre', 'text', 'Cristián “La Cobra” Salas', '' ),
 			'cri_roles'  => array( 'Roles', 'text', 'Exboxeador profesional, Psicólogo del deporte, Comentarista, Promotor', 'Separados por coma.' ),
 			'cri_texto'  => array( 'Texto', 'textarea', 'Su experiencia dentro del ring, su comprensión de la mente del deportista y su visión del boxeo desde la competencia, la comunicación y la promoción respaldan el trabajo de Cobra Producciones.', '' ),
 			'cri_foto'   => array( 'Retrato', 'imagen', '', 'Vertical (4:5).' ),
-			'cri_url'    => array( 'Botón "Conoce a Cristián" lleva a', 'text', '', 'Vacío = sin botón.' ),
 		),
 		'Sponsors' => array(
 			'spo_titulo'     => array( 'Título', 'text', 'Auspicia el boxeo con Cobra', '' ),
@@ -89,9 +87,14 @@ function cobra_opcion_lineas( $clave ) {
 	return array_values( array_filter( array_map( 'trim', preg_split( '/\r\n|\n/', (string) cobra_opcion( $clave ) ) ) ) );
 }
 
+// Con el plugin activo vive en Cobra › Portada; sin él, en Apariencia.
 add_action( 'admin_menu', function () {
-	add_theme_page( 'Portada Cobra', 'Portada Cobra', 'edit_theme_options', 'cobra-portada', 'cobra_t_opciones_pagina' );
-} );
+	if ( function_exists( 'cobra_menu_orden' ) ) {
+		add_submenu_page( 'cobra', 'Textos del sitio', 'Textos del sitio', 'edit_theme_options', 'cobra-portada', 'cobra_t_opciones_pagina' );
+	} else {
+		add_theme_page( 'Portada Cobra', 'Portada Cobra', 'edit_theme_options', 'cobra-portada', 'cobra_t_opciones_pagina' );
+	}
+}, 11 );
 
 add_action( 'admin_init', function () {
 	register_setting( 'cobra_portada', 'cobra_portada', array(
@@ -120,13 +123,13 @@ add_action( 'admin_init', function () {
 } );
 
 add_action( 'admin_enqueue_scripts', function ( $hook ) {
-	if ( 'appearance_page_cobra-portada' === $hook ) {
+	if ( isset( $_GET['page'] ) && 'cobra-portada' === $_GET['page'] ) { // phpcs:ignore
 		wp_enqueue_media();
 	}
 } );
 
 function cobra_t_opciones_pagina() {
-	echo '<div class="wrap"><h1>Portada Cobra</h1><p>Textos de la portada. Lo que dejes vacío vuelve al texto original del diseño.</p><form method="post" action="options.php">';
+	echo '<div class="wrap"><h1>Textos del sitio</h1><p>Textos de la portada y de las páginas Nosotros, Clínicas, Sponsors y Contacto. Lo que dejes vacío vuelve al texto original del diseño.</p><form method="post" action="options.php">';
 	settings_fields( 'cobra_portada' );
 	foreach ( cobra_t_opciones_campos() as $grupo => $campos ) {
 		echo '<h2>' . esc_html( $grupo ) . '</h2><table class="form-table" role="presentation"><tbody>';

@@ -8,12 +8,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<section class="cabeza-ficha">
-		<div class="contenedor">
-			<?php cobra_t_migas(); ?>
-			<h1><?php the_title(); ?></h1>
-		</div>
-	</section>
+	<?php get_template_part( 'template-parts/cabeza-pagina' ); ?>
 	<?php if ( get_the_content() ) : ?>
 		<section class="seccion"><div class="contenedor nota contenido-editor"><?php the_content(); ?></div></section>
 	<?php endif; ?>

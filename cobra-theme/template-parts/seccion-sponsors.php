@@ -10,7 +10,7 @@ $sponsors = cobra_t_activo() ? get_posts( array( 'post_type' => 'cobra_sponsor',
 				<h2 id="sponsors-titulo"><?php echo esc_html( cobra_opcion( 'spo_titulo' ) ); ?></h2>
 				<p><?php echo esc_html( cobra_opcion( 'spo_bajada' ) ); ?></p>
 			</div>
-			<a class="btn btn-rojo" href="<?php echo esc_url( is_front_page() ? '#contacto' : add_query_arg( 'motivo', rawurlencode( 'Quiero ser sponsor' ), home_url( '/' ) ) . '#contacto' ); ?>" data-motivo="Quiero ser sponsor">Quiero ser sponsor</a>
+			<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'sponsors' ) . '#formulario' ); ?>" data-motivo="Quiero ser sponsor">Quiero ser sponsor</a>
 		</div>
 		<div class="beneficios">
 			<?php foreach ( cobra_opcion_pares( 'spo_beneficios' ) as $b ) : ?>

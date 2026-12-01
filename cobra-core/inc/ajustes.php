@@ -32,10 +32,7 @@ function cobra_ajuste( $clave, $defecto = '' ) {
 	return isset( $o[ $clave ] ) && '' !== $o[ $clave ] ? $o[ $clave ] : $defecto;
 }
 
-add_action( 'admin_menu', function () {
-	add_menu_page( 'Cobra', 'Cobra', 'manage_options', 'cobra-ajustes', 'cobra_ajustes_pagina', 'dashicons-shield', 3 );
-	add_submenu_page( 'cobra-ajustes', 'Ajustes de Cobra', 'Ajustes', 'manage_options', 'cobra-ajustes', 'cobra_ajustes_pagina' );
-} );
+// El menú Cobra (y esta página como Cobra › Ajustes) se arma en inc/menu.php.
 
 add_action( 'admin_init', function () {
 	register_setting( 'cobra_ajustes', 'cobra_ajustes', array(
@@ -74,7 +71,7 @@ add_action( 'admin_init', function () {
 function cobra_ajustes_pagina() {
 	$o = get_option( 'cobra_ajustes', array() );
 	echo '<div class="wrap"><h1>Ajustes de Cobra</h1>';
-	echo '<p>El contenido del sitio se carga en <strong>Eventos</strong>, <strong>Boxeadores</strong>, <strong>Clínicas</strong>, <strong>Sponsors</strong>, <strong>Galería</strong> y <strong>Entradas</strong> (noticias). Los textos de la portada están en <strong>Apariencia › Portada Cobra</strong>.</p>';
+	echo '<p>Datos de contacto, redes y formularios. El contenido del sitio se carga en las demás opciones del menú <strong>Cobra</strong>, y los textos del sitio en <strong>Cobra › Textos del sitio</strong>.</p>';
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'cobra_ajustes' );
 	foreach ( cobra_ajustes_campos() as $grupo => $campos ) {
