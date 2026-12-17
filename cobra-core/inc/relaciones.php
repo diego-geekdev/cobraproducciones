@@ -43,7 +43,7 @@ function cobra_combate_ts( $combate_id ) {
 /** Datos de una esquina: nombre, récord, enlace y si es boxeador del sitio. */
 function cobra_esquina( $combate_id, $lado ) {
 	$bid = (int) cobra_campo( $combate_id, 'boxeador_' . $lado );
-	if ( $bid && get_post( $bid ) ) {
+	if ( $bid && get_post( $bid ) && cobra_con_boxeadores() ) {
 		$r = cobra_record( $bid );
 		return array(
 			'id'     => $bid,
@@ -260,6 +260,23 @@ function cobra_caja_record( $post ) {
 	$n = count( cobra_combates_boxeador( $post->ID ) );
 	printf( '<p>%d combates cargados en el sitio.</p>', (int) $n );
 }
+
+// Sin perfiles de boxeadores: si un combate antiguo apuntaba a uno, su nombre
+// y récord pasan a los campos de texto (en el sitio y en el formulario).
+add_filter( 'default_post_metadata', function ( $valor, $id, $clave ) {
+	if ( cobra_con_boxeadores() || ! preg_match( '/^_cobra_(nombre|record)_([ab])$/', $clave, $m ) || 'cobra_combate' !== get_post_type( $id ) ) {
+		return $valor;
+	}
+	$bid = (int) get_post_meta( $id, '_cobra_boxeador_' . $m[2], true );
+	if ( ! $bid || ! get_post( $bid ) ) {
+		return $valor;
+	}
+	if ( 'nombre' === $m[1] ) {
+		return get_the_title( $bid );
+	}
+	$r = cobra_record( $bid );
+	return $r['hay'] ? $r['texto'] : $valor;
+}, 10, 3 );
 
 // "Agregar combate a este evento" deja el evento preseleccionado.
 add_filter( 'default_post_metadata', function ( $valor, $id, $clave ) {

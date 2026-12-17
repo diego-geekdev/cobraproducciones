@@ -1,11 +1,11 @@
 <?php
 /**
  * Tema Cobra · funciones.
- * El contenido (eventos, boxeadores, etc.) lo registra el plugin Cobra Core; el tema lo muestra.
+ * El contenido (eventos, transmisiones, etc.) lo registra el plugin Cobra Core; el tema lo muestra.
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'COBRA_TEMA_VERSION', '1.1.0' );
+define( 'COBRA_TEMA_VERSION', '1.2.0' );
 
 require_once get_template_directory() . '/inc/opciones.php';
 require_once get_template_directory() . '/inc/plantilla.php';
@@ -79,7 +79,7 @@ add_filter( 'body_class', function ( $c ) {
 // Aviso en el panel si falta el plugin.
 add_action( 'admin_notices', function () {
 	if ( ! function_exists( 'cobra_eventos' ) && current_user_can( 'activate_plugins' ) ) {
-		echo '<div class="notice notice-error"><p><strong>Tema Cobra:</strong> activa el plugin <em>Cobra Core</em> para cargar eventos, boxeadores, clínicas y formularios.</p></div>';
+		echo '<div class="notice notice-error"><p><strong>Tema Cobra:</strong> activa el plugin <em>Cobra Core</em> para cargar eventos, transmisiones, clínicas y formularios.</p></div>';
 	}
 } );
 
@@ -135,6 +135,7 @@ function cobra_t_bajada_inicial( $slug ) {
 	$b = array(
 		'nosotros' => 'Una promotora de boxeo profesional y productora de eventos deportivos, fundada por Cristián “La Cobra” Salas.',
 		'clinicas' => 'Psicología del deporte aplicada al boxeo y a los deportes de combate.',
+		'transmisiones' => 'Las veladas de Cobra en vivo por Twitch, Kick y YouTube.',
 		'sponsors' => 'Tu marca junto a la disciplina, la superación y el esfuerzo, antes, durante y después de cada velada.',
 		'prensa'   => 'Noticias, resultados, comunicados y fotos de cada velada.',
 		'contacto' => 'Boxeadores, managers, medios, sponsors y organizaciones deportivas. Elige el motivo y te respondemos a la brevedad.',

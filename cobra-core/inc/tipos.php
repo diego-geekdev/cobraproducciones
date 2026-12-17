@@ -1,7 +1,7 @@
 <?php
 /**
  * Tipos de contenido y taxonomías.
- * Eventos, combates, boxeadores, sponsors y solicitudes usan la capacidad "cobra_item"
+ * Eventos, combates, sponsors y solicitudes (y boxeadores, si se activan) usan la capacidad "cobra_item"
  * (solo Administrador y Editor). Noticias (entradas) y álbumes quedan para Editor de prensa.
  */
 defined( 'ABSPATH' ) || exit;
@@ -47,15 +47,17 @@ function cobra_registrar_tipos() {
 		'supports'           => array( 'title' ),
 	) ) );
 
-	register_post_type( 'cobra_boxeador', array_merge( $cap, array(
-		'labels'        => cobra_etiquetas( 'Boxeador', 'Boxeadores' ),
-		'public'        => true,
-		'has_archive'   => 'boxeadores',
-		'rewrite'       => array( 'slug' => 'boxeadores', 'with_front' => false ),
-		'show_in_menu'  => 'cobra',
-		'supports'      => array( 'title', 'editor', 'thumbnail', 'revisions' ),
-		'show_in_rest'  => true,
-	) ) );
+	if ( cobra_con_boxeadores() ) {
+		register_post_type( 'cobra_boxeador', array_merge( $cap, array(
+			'labels'        => cobra_etiquetas( 'Boxeador', 'Boxeadores' ),
+			'public'        => true,
+			'has_archive'   => 'boxeadores',
+			'rewrite'       => array( 'slug' => 'boxeadores', 'with_front' => false ),
+			'show_in_menu'  => 'cobra',
+			'supports'      => array( 'title', 'editor', 'thumbnail', 'revisions' ),
+			'show_in_rest'  => true,
+		) ) );
+	}
 
 	register_post_type( 'cobra_clinica', array_merge( $cap, array(
 		'labels'        => cobra_etiquetas( 'Clínica', 'Clínicas', true ),
@@ -109,7 +111,7 @@ function cobra_registrar_taxonomias() {
 	);
 	$base = array( 'hierarchical' => true, 'show_admin_column' => true, 'show_in_rest' => true, 'capabilities' => $caps );
 
-	register_taxonomy( 'cobra_peso', array( 'cobra_boxeador', 'cobra_combate' ), array_merge( $base, array(
+	register_taxonomy( 'cobra_peso', cobra_con_boxeadores() ? array( 'cobra_boxeador', 'cobra_combate' ) : array( 'cobra_combate' ), array_merge( $base, array(
 		'labels'  => array( 'name' => 'Categorías de peso', 'singular_name' => 'Categoría de peso', 'add_new_item' => 'Agregar categoría' ),
 		'public'  => false,
 		'show_ui' => true,
@@ -195,3 +197,19 @@ function cobra_terminos( $tax ) {
 	} );
 	return $t;
 }
+
+// Sin perfiles de boxeadores: los enlaces antiguos a /boxeadores/ llevan a Eventos.
+add_action( 'template_redirect', function () {
+	if ( cobra_con_boxeadores() || ! is_404() ) {
+		return;
+	}
+	$ruta = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+	$base = trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	if ( $base && 0 === strpos( $ruta, $base . '/' ) ) {
+		$ruta = substr( $ruta, strlen( $base ) + 1 );
+	}
+	if ( 'boxeadores' === $ruta || 0 === strpos( $ruta, 'boxeadores/' ) ) {
+		wp_safe_redirect( get_post_type_archive_link( 'cobra_evento' ), 301 );
+		exit;
+	}
+} );

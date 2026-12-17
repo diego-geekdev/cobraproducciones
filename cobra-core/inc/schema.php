@@ -1,12 +1,18 @@
 <?php
 /**
- * Datos estructurados (JSON-LD): SportsOrganization en la portada, SportsEvent en cada evento
- * y Person en cada boxeador. Google los usa para resultados enriquecidos.
+ * Datos estructurados (JSON-LD): SportsOrganization en la portada y SportsEvent en cada evento
+ * (con su transmisión en línea si la tiene). Google los usa para resultados enriquecidos.
  */
 defined( 'ABSPATH' ) || exit;
 
 function cobra_schema_organizacion() {
-	$redes = array_values( array_filter( array( cobra_ajuste( 'instagram' ), cobra_ajuste( 'facebook' ), cobra_ajuste( 'youtube' ), cobra_ajuste( 'tiktok' ) ) ) );
+	$redes = array( cobra_ajuste( 'instagram' ), cobra_ajuste( 'facebook' ), cobra_ajuste( 'youtube' ), cobra_ajuste( 'tiktok' ) );
+	if ( function_exists( 'cobra_tx_canales' ) ) {
+		foreach ( cobra_tx_canales() as $c ) {
+			$redes[] = $c[1];
+		}
+	}
+	$redes = array_values( array_unique( array_filter( $redes ) ) );
 	$o     = array(
 		'@type' => 'SportsOrganization',
 		'@id'   => home_url( '/#organizacion' ),
@@ -75,6 +81,12 @@ add_action( 'wp_head', function () {
 				'name'    => cobra_campo( $id, 'lugar' ),
 				'address' => array( '@type' => 'PostalAddress', 'addressLocality' => cobra_campo( $id, 'ciudad', 'Santiago' ), 'addressCountry' => 'CL' ),
 			);
+		}
+		if ( cobra_campo( $id, 'transmite' ) && function_exists( 'cobra_tx_canales' ) ) {
+			$pag   = get_page_by_path( 'transmisiones' );
+			$en_linea = array( '@type' => 'VirtualLocation', 'url' => cobra_campo( $id, 'transmision_url', $pag ? get_permalink( $pag ) : home_url( '/' ) ) );
+			$datos['eventAttendanceMode'] = isset( $datos['location'] ) ? 'https://schema.org/MixedEventAttendanceMode' : 'https://schema.org/OnlineEventAttendanceMode';
+			$datos['location'] = isset( $datos['location'] ) ? array( $datos['location'], $en_linea ) : $en_linea;
 		}
 		if ( cobra_campo( $id, 'entradas_url' ) ) {
 			$datos['offers'] = array( '@type' => 'Offer', 'url' => cobra_campo( $id, 'entradas_url' ), 'availability' => 'https://schema.org/InStock' );

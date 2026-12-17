@@ -49,7 +49,10 @@
     function pintar() {
       var falta = destino - Date.now();
       if (falta <= 0) {
-        el.innerHTML = '<p class="cuenta-fin">La velada ya comenzó. Revisa resultados y fotos en la ficha del evento.</p>';
+        var fin = document.createElement('p');
+        fin.className = 'cuenta-fin';
+        fin.textContent = el.dataset.fin || 'La velada ya comenzó. Revisa resultados y fotos en la ficha del evento.';
+        el.replaceChildren(fin);
         clearInterval(t);
         return;
       }

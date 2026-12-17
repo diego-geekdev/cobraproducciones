@@ -24,8 +24,9 @@ function cobra_t_ancla( $ancla ) {
 /** Páginas propias del sitio: slug → título, plantilla y texto inicial. */
 function cobra_t_paginas() {
 	return array(
-		'nosotros' => array( 'Nosotros', 'templates/nosotros.php' ),
-		'clinicas' => array( 'Clínicas', 'templates/clinicas.php' ),
+		'nosotros'      => array( 'Nosotros', 'templates/nosotros.php' ),
+		'transmisiones' => array( 'Transmisiones', 'templates/transmisiones.php' ),
+		'clinicas'      => array( 'Clínicas', 'templates/clinicas.php' ),
 		'sponsors' => array( 'Sponsors', 'templates/sponsors.php' ),
 		'prensa'   => array( 'Prensa', 'templates/prensa.php' ),
 		'noticias' => array( 'Noticias', '' ),
@@ -100,12 +101,12 @@ function cobra_t_logo() {
 /** Menú principal: el de Apariencia › Menús o, si no hay, las secciones del sitio. */
 function cobra_t_menu_items() {
 	return array(
-		'eventos'    => 'Eventos',
-		'boxeadores' => 'Boxeadores',
-		'clinicas'   => 'Clínicas',
-		'sponsors'   => 'Sponsors',
-		'prensa'     => 'Prensa',
-		'nosotros'   => 'Nosotros',
+		'eventos'       => 'Eventos',
+		'transmisiones' => 'Transmisiones',
+		'clinicas'      => 'Clínicas',
+		'sponsors'      => 'Sponsors',
+		'prensa'        => 'Prensa',
+		'nosotros'      => 'Nosotros',
 	);
 }
 
@@ -117,7 +118,8 @@ function cobra_t_menu() {
 	}
 	echo '<ul>';
 	foreach ( cobra_t_menu_items() as $k => $t ) {
-		echo '<li><a href="' . esc_url( cobra_t_url( $k ) ) . '"' . ( cobra_t_actual( $k ) ? ' aria-current="page"' : '' ) . '>' . esc_html( $t ) . '</a></li>';
+		$vivo = 'transmisiones' === $k && cobra_t_en_vivo();
+		echo '<li><a href="' . esc_url( cobra_t_url( $k ) ) . '"' . ( cobra_t_actual( $k ) ? ' aria-current="page"' : '' ) . ( $vivo ? ' class="nav-vivo"' : '' ) . '>' . esc_html( $t ) . ( $vivo ? ' <span class="punto-vivo">En vivo</span>' : '' ) . '</a></li>';
 	}
 	echo $cta . '</ul>'; // phpcs:ignore
 }
@@ -128,6 +130,11 @@ function cobra_t_redes() {
 		$u = cobra_t_ajuste( $k, 'instagram' === $k ? 'https://www.instagram.com/cobra_producciones_/' : '' );
 		if ( $u ) {
 			$r[ $t ] = $u;
+		}
+	}
+	foreach ( cobra_t_canales() as $k => $c ) {
+		if ( ! isset( $r[ $c[0] ] ) ) {
+			$r[ $c[0] ] = $c[1];
 		}
 	}
 	return $r;
@@ -281,13 +288,16 @@ function cobra_t_carrusel( $sponsors, $etiqueta = 'Sponsors de Cobra Produccione
 
 /** Cuenta regresiva en vivo o, sin fecha, el recuadro en espera. */
 function cobra_t_cuenta( $evento_id ) {
-	$iso = $evento_id ? cobra_fecha_iso( $evento_id ) : '';
+	cobra_t_cuenta_iso( $evento_id ? cobra_fecha_iso( $evento_id ) : '' );
+}
+
+function cobra_t_cuenta_iso( $iso, $nota = 'Cuando Cobra publique la fecha, aquí corre una cuenta regresiva en vivo.', $fin = '' ) {
 	if ( $iso && strtotime( $iso ) > time() ) {
-		echo '<div class="cuenta" data-cuenta="' . esc_attr( $iso ) . '" role="timer" aria-label="Cuenta regresiva">';
+		echo '<div class="cuenta" data-cuenta="' . esc_attr( $iso ) . '"' . ( $fin ? ' data-fin="' . esc_attr( $fin ) . '"' : '' ) . ' role="timer" aria-label="Cuenta regresiva">';
 		echo '<div><strong data-d>–</strong><span>días</span></div><div><strong data-h>–</strong><span>horas</span></div><div><strong data-m>–</strong><span>min</span></div><div><strong data-s>–</strong><span>seg</span></div></div>';
 	} else {
 		echo '<div class="cuenta cuenta-espera" role="note"><div><strong>–</strong><span>días</span></div><div><strong>–</strong><span>horas</span></div><div><strong>–</strong><span>min</span></div><div><strong>–</strong><span>seg</span></div>';
-		echo '<p class="cuenta-nota">Cuando Cobra publique la fecha, aquí corre una cuenta regresiva en vivo.</p></div>';
+		echo '<p class="cuenta-nota">' . esc_html( $nota ) . '</p></div>';
 	}
 }
 
@@ -372,4 +382,89 @@ function cobra_t_migas( $intermedio = array() ) {
 /** Texto con *énfasis* → <em>. */
 function cobra_t_enfasis( $t ) {
 	return preg_replace( '/\*(.+?)\*/', '<em>$1</em>', esc_html( $t ) );
+}
+
+/* -------------------------------------------------------------------------
+ * Transmisiones (datos en Cobra › Transmisiones, plugin Cobra Core).
+ * ---------------------------------------------------------------------- */
+
+function cobra_t_en_vivo() {
+	return function_exists( 'cobra_tx_en_vivo' ) && cobra_tx_en_vivo();
+}
+
+function cobra_t_canales() {
+	return function_exists( 'cobra_tx_canales' ) ? cobra_tx_canales() : array();
+}
+
+/** Botones a los canales. $prefijo: "Sigue a Cobra en" / "Ver en". */
+function cobra_t_botones_canales( $prefijo = '', $clase = 'btn-borde' ) {
+	$c = cobra_t_canales();
+	if ( ! $c ) {
+		return false;
+	}
+	echo '<div class="botones tx-canales">';
+	foreach ( $c as $k => $x ) {
+		echo '<a class="btn ' . esc_attr( $clase ) . ' canal canal-' . esc_attr( $k ) . '" href="' . esc_url( $x[1] ) . '" target="_blank" rel="noopener"><span class="canal-punto" aria-hidden="true"></span>' . esc_html( trim( $prefijo . ' ' . $x[0] ) ) . '</a>';
+	}
+	echo '</div>';
+	return true;
+}
+
+/** Reproductor en vivo con selector de plataforma (si hay más de una). */
+function cobra_t_reproductor() {
+	$r = function_exists( 'cobra_tx_reproductores' ) ? cobra_tx_reproductores() : array();
+	if ( ! $r ) {
+		echo '<div class="reproductor reproductor-vacio"><p>La transmisión está por comenzar.</p></div>';
+		return;
+	}
+	$primero = reset( $r );
+	wp_enqueue_script( 'cobra-transmisiones', get_template_directory_uri() . '/assets/js/transmisiones.js', array(), COBRA_TEMA_VERSION, true );
+	echo '<div class="reproductor" data-reproductor>';
+	echo '<div class="reproductor-marco"><iframe src="' . esc_url( $primero[1] ) . '" title="Transmisión en vivo de Cobra Producciones" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>';
+	if ( count( $r ) > 1 ) {
+		echo '<div class="reproductor-plataformas" role="group" aria-label="Elegir plataforma">';
+		$i = 0;
+		foreach ( $r as $k => $x ) {
+			echo '<button type="button" class="canal-' . esc_attr( $k ) . '" data-src="' . esc_url( $x[1] ) . '" aria-pressed="' . ( 0 === $i++ ? 'true' : 'false' ) . '"><span class="canal-punto" aria-hidden="true"></span>' . esc_html( $x[0] ) . '</button>';
+		}
+		echo '</div>';
+	}
+	$enlaces = array();
+	foreach ( cobra_t_canales() as $k => $x ) {
+		$enlaces[] = '<a href="' . esc_url( $x[1] ) . '" target="_blank" rel="noopener">' . esc_html( $x[0] ) . '</a>';
+	}
+	if ( $enlaces ) {
+		echo '<p class="abrir-app">¿Prefieres la app? Ábrelo en ' . implode( ' · ', $enlaces ) . '</p>'; // phpcs:ignore
+	}
+	echo '</div>';
+}
+
+/** Logos de las marcas que presentan la transmisión. */
+function cobra_t_presenta() {
+	$ids = function_exists( 'cobra_tx' ) ? array_filter( array_map( 'intval', (array) cobra_tx( 'presenta', array() ) ) ) : array();
+	if ( ! $ids ) {
+		return;
+	}
+	echo '<div class="presenta"><p class="presenta-titulo">Presentado por</p>';
+	cobra_t_carrusel( $ids, 'Marcas que presentan la transmisión' );
+	echo '</div>';
+}
+
+/** Tarjeta de la próxima transmisión. */
+function cobra_t_proxima_tx( $p ) {
+	echo '<div class="proxima-tx">';
+	echo '<p class="antetitulo">Próxima transmisión</p>';
+	echo '<h3>' . esc_html( $p['titulo'] ) . '</h3>';
+	if ( $p['ts'] ) {
+		echo '<p class="proxima-fecha">' . esc_html( ucfirst( wp_date( 'l j \d\e F · H:i \h\r\s', $p['ts'] ) ) ) . '</p>';
+	} else {
+		echo '<p class="proxima-fecha">Fecha por anunciar</p>';
+	}
+	if ( $p['texto'] ) {
+		echo '<p class="texto-secundario">' . esc_html( $p['texto'] ) . '</p>';
+	}
+	if ( $p['url'] ) {
+		echo '<a class="btn btn-texto" href="' . esc_url( $p['url'] ) . '">Ver el evento</a>';
+	}
+	echo '</div>';
 }

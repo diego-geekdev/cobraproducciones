@@ -10,9 +10,9 @@ add_action( 'cobra_ajustes_despues', function () {
 	$hay = get_posts( array( 'post_type' => 'any', 'numberposts' => 1, 'fields' => 'ids', 'meta_key' => '_cobra_demo', 'post_status' => 'any' ) );
 	echo '<hr><h2>Contenido inicial</h2>';
 	if ( isset( $_GET['cobra_demo'] ) ) { // phpcs:ignore
-		echo '<div class="notice notice-success inline"><p>' . ( 'cargado' === $_GET['cobra_demo'] ? 'Contenido inicial cargado. Revísalo en Eventos, Boxeadores y Galería.' : 'Contenido inicial enviado a la papelera.' ) . '</p></div>'; // phpcs:ignore
+		echo '<div class="notice notice-success inline"><p>' . ( 'cargado' === $_GET['cobra_demo'] ? 'Contenido inicial cargado. Revísalo en Eventos, Noticias y Galería.' : 'Contenido inicial enviado a la papelera.' ) . '</p></div>'; // phpcs:ignore
 	}
-	echo '<p>Carga los eventos, boxeadores, sponsors, noticias y fotos del prototipo para partir con el sitio armado. Después se editan o reemplazan normalmente.</p>';
+	echo '<p>Carga los eventos, combates, sponsors, noticias y fotos del prototipo para partir con el sitio armado. Después se editan o reemplazan normalmente.</p>';
 	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-right:12px">';
 	wp_nonce_field( 'cobra_demo' );
 	echo '<input type="hidden" name="action" value="cobra_demo_cargar">';
@@ -134,9 +134,6 @@ function cobra_demo_cargar() {
 		wp_set_object_terms( $album, array( $t->term_id ), 'cobra_tipo_album' );
 	}
 
-	// Boxeadores.
-	$acevedo   = cobra_demo_post( 'cobra_boxeador', 'J. L. Acevedo', array( 'post_content' => '' ), array( 'pais' => 'Chile', 'orden' => 1, 'album' => $album ), cobra_demo_imagen( 'boxeador-1.jpg', 'J. L. Acevedo' ) );
-	$arcoverde = cobra_demo_post( 'cobra_boxeador', 'A. Arcoverde', array(), array( 'orden' => 2 ) );
 
 	// Eventos.
 	$final = cobra_demo_post( 'cobra_evento', 'Final Super 4', array(
@@ -182,10 +179,11 @@ function cobra_demo_cargar() {
 		'entradas'  => 'A la venta pronto',
 		'estado'    => 'proximamente',
 		'destacado' => '1',
+		'transmite' => '1',
 	) );
 
 	// Combates.
-	cobra_demo_post( 'cobra_combate', 'J. L. Acevedo vs A. Arcoverde', array(), array( 'evento' => $super4, 'tipo' => 'estelar', 'orden' => 1, 'boxeador_a' => $acevedo, 'boxeador_b' => $arcoverde ) );
+	cobra_demo_post( 'cobra_combate', 'J. L. Acevedo vs A. Arcoverde', array(), array( 'evento' => $super4, 'tipo' => 'estelar', 'orden' => 1, 'nombre_a' => 'J. L. Acevedo', 'nombre_b' => 'A. Arcoverde' ) );
 	cobra_demo_post( 'cobra_combate', 'Final Super 4 · Título de Campeón de Chile', array(), array( 'evento' => $final, 'tipo' => 'final', 'orden' => 1, 'titulo' => 'Campeón de Chile' ) );
 	cobra_demo_post( 'cobra_combate', 'Final Super 4 · Semifondo', array(), array( 'evento' => $final, 'tipo' => 'semifondo', 'orden' => 2 ) );
 	cobra_demo_post( 'cobra_combate', 'Final Super 4 · Preliminar', array(), array( 'evento' => $final, 'tipo' => 'preliminar', 'orden' => 3 ) );

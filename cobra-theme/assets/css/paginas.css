@@ -39,3 +39,80 @@
 .banda-cta h2 { margin-bottom: 12px; }
 .banda-cta p { max-width: 52ch; margin: 0 auto 28px; }
 .banda-cta .botones { justify-content: center; }
+
+/* =============================================================================
+   v1.2 · Transmisiones
+   ============================================================================= */
+/* Sello EN VIVO con punto que late */
+.punto-vivo { display: inline-flex; align-items: center; gap: 7px; font-family: var(--f-texto); font-weight: 700; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--rojo); line-height: 1; vertical-align: middle; }
+.punto-vivo::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+.punto-solo { font-size: 0; gap: 0; color: var(--blanco); }
+@media (prefers-reduced-motion: no-preference) {
+  .punto-vivo::before { animation: cobra-late 1.4s ease-in-out infinite; }
+}
+@keyframes cobra-late { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+
+/* Menú: Transmisiones marcada cuando hay en vivo */
+.nav .nav-vivo { display: inline-flex; align-items: center; gap: 8px; }
+.nav .nav-vivo .punto-vivo { font-size: 10px; }
+
+/* Barra superior mientras hay transmisión */
+.barra-vivo { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--rojo); color: var(--blanco); text-decoration: none; font-size: 15px; padding: 9px var(--gutter); text-align: center; }
+.barra-vivo .punto-vivo { color: var(--blanco); }
+.barra-vivo strong { font-weight: 700; white-space: nowrap; }
+.barra-vivo:hover strong { text-decoration: underline; }
+.barra-vivo-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 52ch; }
+
+/* Sección en vivo y reproductor */
+.en-vivo { background: var(--negro); border-bottom: 1px solid var(--linea); padding-top: clamp(40px, 6vw, 72px); }
+.sello-vivo { margin: 0 0 12px; }
+.sello-vivo .punto-vivo { font-size: 14px; }
+.en-vivo h2 { font-size: clamp(32px, 5vw, 56px); margin-bottom: 24px; }
+.reproductor-marco { position: relative; aspect-ratio: 16 / 9; background: var(--grafito); border: 1px solid var(--linea); }
+.reproductor-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.reproductor-vacio { aspect-ratio: 16 / 9; display: grid; place-items: center; background: var(--grafito); border: 1px solid var(--linea); color: var(--gris); }
+.reproductor-plataformas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.reproductor-plataformas button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; background: var(--carbon); color: var(--gris); border: 1px solid var(--linea); border-radius: var(--radio); cursor: pointer; font-weight: 600; }
+.reproductor-plataformas button[aria-pressed="true"] { color: var(--blanco); border-color: var(--blanco); }
+.reproductor-plataformas button:hover { color: var(--blanco); }
+
+/* Colores de cada plataforma (solo el punto) */
+.canal-punto { width: 10px; height: 10px; border-radius: 50%; background: var(--gris); flex: none; }
+.canal-twitch .canal-punto { background: #9146FF; }
+.canal-kick .canal-punto { background: #53FC18; }
+.canal-youtube .canal-punto { background: #FF0033; }
+.canal-facebook .canal-punto { background: #1877F2; }
+.btn-rojo .canal-punto { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+.tx-canales { margin-top: 20px; }
+.tx-canales .btn { min-height: 44px; padding: 0 18px; }
+.caja-tx .tx-canales { margin-top: 12px; gap: 8px; }
+.caja-tx .tx-canales .btn { width: auto; flex: 1 1 auto; min-height: 40px; padding: 0 14px; font-size: 15px; }
+.caja-tx h3 .punto-vivo { font-size: 16px; }
+
+/* Presentado por */
+.presenta { margin-top: 32px; }
+.presenta-titulo { color: var(--gris); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px; }
+
+/* Próxima transmisión */
+.proxima-tx { border-left: 3px solid var(--rojo); padding: 4px 0 4px 20px; margin: 0 0 8px; }
+.proxima-tx h3 { font-size: clamp(26px, 3vw, 34px); margin: 0 0 6px; }
+.proxima-tx .proxima-fecha { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+.proxima-tx .texto-secundario { margin: 0 0 10px; }
+.tx-grid .cuenta { margin-top: 24px; }
+.tx-grid { align-items: start; }
+
+/* Transmisiones anteriores */
+.grilla-videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.tarjeta-video { text-decoration: none; display: block; }
+.video-foto { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--grafito); }
+.video-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.tarjeta-video:hover .video-foto img { transform: scale(1.04); }
+.video-play { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(230, 6, 19, .92); }
+.video-play::after { content: ""; position: absolute; left: 26px; top: 21px; border-style: solid; border-width: 11px 0 11px 18px; border-color: transparent transparent transparent var(--blanco); }
+.video-titulo { display: block; margin-top: 12px; font-weight: 600; }
+.tarjeta-video:hover .video-titulo { color: var(--rojo); }
+.tx-grid h2 { margin-bottom: 16px; }
+.abrir-app { color: var(--gris); font-size: 15px; margin: 14px 0 0; }
+.abrir-app a { color: var(--blanco); font-weight: 600; }
+.abrir-app a:hover { color: var(--rojo); }
+.en-vivo .presenta { margin-top: 36px; }

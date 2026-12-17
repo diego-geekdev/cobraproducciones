@@ -25,8 +25,11 @@ function cobra_t_opciones_campos() {
 			'intro'   => array( 'Texto', 'textarea', 'Cobra Producciones nace desde el boxeo y para el boxeo: desarrolla eventos profesionales, potencia nuevos talentos y genera oportunidades para boxeadores que buscan proyectar sus carreras dentro y fuera de Chile.', '' ),
 			'valores' => array( 'Valores', 'textarea', "Coraje | Enfrentar desafíos y promover oportunidades competitivas.\nEstrategia | Planificación, criterio deportivo y producción profesional.\nAgresividad deportiva | Energía, intensidad y determinación dentro del marco del deporte.\nFortaleza mental | Preparación, disciplina, resiliencia y control emocional.\nCorazón incansable | Compromiso, perseverancia y pasión por el boxeo.", 'Uno por línea: Título | texto' ),
 		),
-		'Boxeadores' => array(
-			'box_bajada' => array( 'Bajada', 'text', 'Talentos nuevos y boxeadores consolidados. Cada uno con su récord, historial y próxima pelea.', '' ),
+		'Transmisiones' => array(
+			'tx_titulo'       => array( 'Título', 'text', 'Cobra en vivo', 'Canales, en vivo y próxima transmisión: Cobra › Transmisiones.' ),
+			'tx_bajada'       => array( 'Bajada', 'textarea', 'Las veladas de Cobra en vivo por Twitch, Kick y YouTube: la previa, los pesajes y la cartelera completa, estés donde estés.', '' ),
+			'tx_marcas'       => array( 'Llamado a marcas: título', 'text', 'Tu marca en la transmisión', '' ),
+			'tx_marcas_texto' => array( 'Llamado a marcas: texto', 'textarea', 'Placas, menciones en el relato, segmentos auspiciados e integración en la emisión en vivo.', '' ),
 		),
 		'Clínicas' => array(
 			'cli_titulo' => array( 'Título', 'text', 'El rendimiento también se entrena', '' ),

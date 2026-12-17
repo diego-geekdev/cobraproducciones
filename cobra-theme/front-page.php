@@ -1,7 +1,7 @@
 <?php
 /**
- * Portada liviana: hero, próximo evento, eventos y boxeadores, y adelantos de
- * Clínicas, Nosotros, Prensa, Sponsors y Contacto que llevan a su propia página.
+ * Portada liviana: hero, en vivo (si hay transmisión), próximo evento, eventos,
+ * transmisiones y adelantos de Clínicas, Nosotros, Prensa, Sponsors y Contacto.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
@@ -16,6 +16,7 @@ $destacado  = cobra_evento_destacado();
 $proximos   = cobra_eventos( 'proximos' );
 $realizados = cobra_eventos( 'realizados', 4 );
 $hero_img   = (int) cobra_opcion( 'hero_imagen' );
+$vivo       = cobra_t_en_vivo();
 ?>
 
 <!-- HERO -->
@@ -36,7 +37,11 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 		</h1>
 		<p class="hero-bajada"><?php echo esc_html( cobra_opcion( 'hero_bajada' ) ); ?></p>
 		<div class="botones">
-			<a class="btn btn-rojo" href="#eventos">Próximos eventos</a>
+			<?php if ( $vivo ) : ?>
+				<a class="btn btn-rojo" href="#en-vivo"><span class="punto-vivo punto-solo" aria-hidden="true"></span>Ver en vivo</a>
+			<?php else : ?>
+				<a class="btn btn-rojo" href="#eventos">Próximos eventos</a>
+			<?php endif; ?>
 			<a class="btn btn-borde" href="<?php echo esc_url( cobra_t_url( 'nosotros' ) ); ?>">Conoce Cobra</a>
 		</div>
 		<?php if ( $destacado ) : ?>
@@ -55,6 +60,18 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 		<?php endif; ?>
 	</div>
 </section>
+
+<?php if ( $vivo ) : ?>
+	<!-- EN VIVO -->
+	<section class="seccion en-vivo" id="en-vivo" aria-labelledby="vivo-titulo">
+		<div class="contenedor">
+			<p class="sello-vivo"><span class="punto-vivo">En vivo</span></p>
+			<h2 id="vivo-titulo"><?php echo esc_html( cobra_tx_titulo() ); ?></h2>
+			<?php cobra_t_reproductor(); ?>
+			<?php cobra_t_presenta(); ?>
+		</div>
+	</section>
+<?php endif; ?>
 
 <?php if ( $destacado ) : ?>
 	<?php
@@ -142,35 +159,30 @@ $hero_img   = (int) cobra_opcion( 'hero_imagen' );
 	</div>
 </section>
 
-<!-- BOXEADORES -->
-<?php
-$boxeadores = get_posts( array( 'post_type' => 'cobra_boxeador', 'numberposts' => 20 ) );
-usort( $boxeadores, function ( $a, $b ) {
-	return (int) cobra_campo( $a->ID, 'orden', 99 ) - (int) cobra_campo( $b->ID, 'orden', 99 );
-} );
-$boxeadores = array_slice( $boxeadores, 0, 4 );
-?>
-<section class="seccion" id="boxeadores" aria-labelledby="boxeadores-titulo">
-	<div class="contenedor">
-		<div class="seccion-cabeza">
+<!-- TRANSMISIONES (adelanto) -->
+<?php if ( ! $vivo ) : ?>
+	<?php $tx_prox = function_exists( 'cobra_tx_proxima' ) ? cobra_tx_proxima() : null; ?>
+	<section class="seccion adelanto" id="transmisiones" aria-labelledby="transmisiones-titulo">
+		<div class="contenedor adelanto-grid tx-grid">
 			<div>
-				<h2 id="boxeadores-titulo">Boxeadores Cobra</h2>
-				<p><?php echo esc_html( cobra_opcion( 'box_bajada' ) ); ?></p>
+				<p class="antetitulo">Transmisiones</p>
+				<h2 id="transmisiones-titulo"><?php echo esc_html( cobra_opcion( 'tx_titulo' ) ); ?></h2>
 			</div>
-			<a class="btn btn-texto" href="<?php echo esc_url( cobra_t_url( 'boxeadores' ) ); ?>">Ver todos los boxeadores</a>
+			<div>
+				<p class="adelanto-texto texto-secundario"><?php echo esc_html( cobra_opcion( 'tx_bajada' ) ); ?></p>
+				<?php
+				if ( $tx_prox ) {
+					cobra_t_proxima_tx( $tx_prox );
+				}
+				cobra_t_botones_canales();
+				?>
+				<div class="botones" style="margin-top:16px">
+					<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'transmisiones' ) ); ?>">Ver transmisiones</a>
+				</div>
+			</div>
 		</div>
-		<div class="grilla-boxeadores">
-			<?php
-			foreach ( $boxeadores as $b ) {
-				cobra_t_tarjeta_boxeador( $b );
-			}
-			if ( count( $boxeadores ) < 4 ) {
-				echo '<div class="tarjeta-boxeador tarjeta-vacia"><div class="foto">Pronto, más boxeadores Cobra</div></div>';
-			}
-			?>
-		</div>
-	</div>
-</section>
+	</section>
+<?php endif; ?>
 
 <!-- CLÍNICAS (adelanto) -->
 <?php $modalidades = cobra_terminos( 'cobra_modalidad' ); ?>

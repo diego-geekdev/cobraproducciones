@@ -12,6 +12,7 @@ function cobra_menu_orden() {
 		'cobra',
 		'edit.php?post_type=cobra_evento',
 		'edit.php?post_type=cobra_combate',
+		'cobra-transmisiones',
 		'edit.php?post_type=cobra_boxeador',
 		'edit.php?post_type=cobra_clinica',
 		'edit.php?post_type=cobra_sponsor',
@@ -27,7 +28,7 @@ function cobra_menu_orden() {
 /** Listas (taxonomías) que se editan desde Cobra › Listas. */
 function cobra_menu_listas() {
 	return array(
-		'cobra_peso'         => array( 'Categorías de peso', 'Boxeadores y combates.' ),
+		'cobra_peso'         => array( 'Categorías de peso', 'Para los combates de cada cartelera.' ),
 		'cobra_modalidad'    => array( 'Modalidades de clínica', 'Clínica grupal, taller, charla…' ),
 		'cobra_tema'         => array( 'Temas de clínica', 'Aparecen en el formulario de solicitud.' ),
 		'cobra_tipo_sponsor' => array( 'Tipos de sponsor', 'Principal, oficial, colaborador…' ),
@@ -42,6 +43,7 @@ add_action( 'admin_menu', function () {
 }, 9 );
 
 add_action( 'admin_menu', function () {
+	add_submenu_page( 'cobra', 'Transmisiones', 'Transmisiones', 'edit_cobra_items', 'cobra-transmisiones', 'cobra_tx_pagina' );
 	add_submenu_page( 'cobra', 'Noticias', 'Noticias', 'edit_posts', 'edit.php' );
 	add_submenu_page( 'cobra', 'Listas y categorías', 'Listas', 'edit_posts', 'cobra-listas', 'cobra_listas_pagina' );
 	add_submenu_page( 'cobra', 'Ajustes de Cobra', 'Ajustes', 'manage_options', 'cobra-ajustes', 'cobra_ajustes_pagina' );
@@ -63,6 +65,14 @@ add_action( 'admin_menu', function () {
 		$pb = isset( $orden[ $b[2] ] ) ? $orden[ $b[2] ] : 999;
 		return $pa - $pb;
 	} );
+
+	if ( function_exists( 'cobra_tx_en_vivo' ) && cobra_tx_en_vivo() ) {
+		foreach ( $submenu['cobra'] as $i => $item ) {
+			if ( 'cobra-transmisiones' === $item[2] ) {
+				$submenu['cobra'][ $i ][0] .= ' <span class="awaiting-mod" style="background:#e60613">En vivo</span>'; // phpcs:ignore
+			}
+		}
+	}
 
 	$n = cobra_solicitudes_nuevas();
 	if ( $n ) {
@@ -158,7 +168,7 @@ add_action( 'wp_dashboard_setup', function () {
 function cobra_panel_accesos() {
 	return array(
 		array( 'cobra_evento', 'Eventos', 'Veladas, fechas, lugar, entradas y cartelera.', 'Agregar evento' ),
-		array( 'cobra_combate', 'Combates', 'Cada pelea con sus boxeadores y resultado.', 'Agregar combate' ),
+		array( 'cobra_combate', 'Combates', 'Cada pelea de la cartelera con su resultado.', 'Agregar combate' ),
 		array( 'cobra_boxeador', 'Boxeadores', 'Perfiles, récord previo y redes.', 'Agregar boxeador' ),
 		array( 'cobra_clinica', 'Clínicas', 'Clínicas realizadas y por realizar.', 'Agregar clínica' ),
 		array( 'cobra_sponsor', 'Sponsors', 'Logos y enlaces de las marcas.', 'Agregar sponsor' ),
@@ -198,6 +208,21 @@ function cobra_panel_pagina() {
 			echo '<p>No hay un evento próximo publicado.</p><div class="cp-acciones"><a class="button button-primary" href="' . esc_url( admin_url( 'post-new.php?post_type=cobra_evento' ) ) . '">Agregar evento</a></div>';
 		}
 		echo '</div>';
+	}
+	if ( function_exists( 'cobra_tx_en_vivo' ) && current_user_can( 'edit_cobra_items' ) ) {
+		$vivo   = cobra_tx_en_vivo();
+		$manual = '1' === cobra_tx( 'en_vivo' );
+		$prox   = cobra_tx_proxima();
+		echo '<div class="cp-caja' . ( $vivo ? ' cp-destacada' : '' ) . '"><h2>Transmisión</h2>';
+		echo '<p class="cp-num" style="font-size:20px;' . ( $vivo ? 'color:#e60613' : '' ) . '">' . ( $vivo ? '● En vivo' : 'Apagada' ) . '</p>';
+		if ( $vivo && ! $manual ) {
+			echo '<p>Encendida automáticamente por el evento en curso.</p>';
+		} elseif ( $prox ) {
+			echo '<p>Próxima: ' . esc_html( $prox['titulo'] ) . ( $prox['ts'] ? ' · ' . esc_html( wp_date( 'j M, H:i', $prox['ts'] ) ) : '' ) . '</p>';
+		} else {
+			echo '<p>' . ( cobra_tx_canales() ? 'Canales listos.' : 'Configura los canales de Twitch, Kick y YouTube.' ) . '</p>';
+		}
+		echo '<div class="cp-acciones"><a class="button' . ( $manual ? '' : ' button-primary' ) . '" href="' . esc_url( cobra_tx_url_interruptor() ) . '">' . ( $manual ? 'Apagar en vivo' : 'Encender en vivo' ) . '</a><a class="button" href="' . esc_url( admin_url( 'admin.php?page=cobra-transmisiones' ) ) . '">Configurar</a></div></div>';
 	}
 	if ( current_user_can( 'cobra_ver_solicitudes' ) ) {
 		$n = cobra_solicitudes_nuevas();

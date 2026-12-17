@@ -20,7 +20,7 @@ function cobra_metodos() {
 }
 
 function cobra_campos_definicion() {
-	return array(
+	return apply_filters( 'cobra_campos', array(
 		'cobra_evento'   => array(
 			'titulo' => 'Datos del evento',
 			'campos' => array(
@@ -30,6 +30,8 @@ function cobra_campos_definicion() {
 				'lugar_nota'   => array( 'Nota del lugar', 'text', 'Ej: 200 estacionamientos disponibles' ),
 				'entradas'     => array( 'Dónde comprar entradas', 'text', 'Ej: Ticketmaster' ),
 				'entradas_url' => array( 'Enlace de entradas', 'url', '' ),
+				'transmite'    => array( 'Se transmite en vivo', 'checkbox', 'Muestra los canales de Cobra › Transmisiones en la ficha y lo anuncia como próxima transmisión.' ),
+				'transmision_url' => array( 'Enlace especial de la transmisión', 'url', 'Opcional, por ejemplo un pago por evento. Vacío = los canales de Cobra.' ),
 				'titulo_juego' => array( 'Título en juego', 'text', 'Ej: Campeón de Chile' ),
 				'invitado'     => array( 'Invitado de honor', 'text', '' ),
 				'homenaje'     => array( 'Homenaje', 'text', '' ),
@@ -48,12 +50,12 @@ function cobra_campos_definicion() {
 				'rounds'     => array( 'Rounds pactados', 'number', '' ),
 				'orden'      => array( 'Orden en la cartelera', 'number', '1 = pelea principal (se muestra primero).' ),
 				'boxeador_a' => array( 'Esquina roja (A): boxeador Cobra', 'post', 'Elige un boxeador del sitio o escribe el nombre abajo.', 'cobra_boxeador' ),
-				'nombre_a'   => array( 'Esquina roja (A): nombre si no está en el sitio', 'text', '' ),
-				'record_a'   => array( 'Esquina roja (A): récord si no está en el sitio', 'text', 'Ej: 8-2-0' ),
+				'nombre_a'   => array( 'Esquina roja (A): nombre', 'text', '' ),
+				'record_a'   => array( 'Esquina roja (A): récord', 'text', 'Ej: 8-2-0' ),
 				'boxeador_b' => array( 'Esquina azul (B): boxeador Cobra', 'post', '', 'cobra_boxeador' ),
-				'nombre_b'   => array( 'Esquina azul (B): nombre si no está en el sitio', 'text', '' ),
-				'record_b'   => array( 'Esquina azul (B): récord si no está en el sitio', 'text', '' ),
-				'resultado'  => array( 'Resultado', 'select', 'Al cargarlo, el récord de los boxeadores Cobra se actualiza solo.', cobra_resultados() ),
+				'nombre_b'   => array( 'Esquina azul (B): nombre', 'text', '' ),
+				'record_b'   => array( 'Esquina azul (B): récord', 'text', '' ),
+				'resultado'  => array( 'Resultado', 'select', '', cobra_resultados() ),
 				'metodo'     => array( 'Método', 'select', '', array_combine( cobra_metodos(), array_merge( array( '—' ), array_slice( cobra_metodos(), 1 ) ) ) ),
 				'round_fin'  => array( 'Round en que terminó', 'number', '' ),
 			),
@@ -96,8 +98,17 @@ function cobra_campos_definicion() {
 				'fecha'  => array( 'Fecha', 'date', '' ),
 			),
 		),
-	);
+	) );
 }
+
+/** Campos según lo que el sitio usa: sin boxeadores, los combates van solo con nombres. */
+add_filter( 'cobra_campos', function ( $defs ) {
+	if ( cobra_con_boxeadores() ) {
+		return $defs;
+	}
+	unset( $defs['cobra_boxeador'], $defs['cobra_combate']['campos']['boxeador_a'], $defs['cobra_combate']['campos']['boxeador_b'] );
+	return $defs;
+} );
 
 function cobra_campo( $id, $clave, $defecto = '' ) {
 	$v = get_post_meta( $id, '_cobra_' . $clave, true );
@@ -109,7 +120,9 @@ add_action( 'add_meta_boxes', function () {
 		add_meta_box( 'cobra_campos', $def['titulo'], 'cobra_campos_render', $tipo, 'normal', 'high' );
 	}
 	add_meta_box( 'cobra_cartelera', 'Cartelera', 'cobra_caja_cartelera', 'cobra_evento', 'normal', 'default' );
-	add_meta_box( 'cobra_record', 'Récord e historial', 'cobra_caja_record', 'cobra_boxeador', 'side', 'default' );
+	if ( cobra_con_boxeadores() ) {
+		add_meta_box( 'cobra_record', 'Récord e historial', 'cobra_caja_record', 'cobra_boxeador', 'side', 'default' );
+	}
 } );
 
 function cobra_campos_render( $post ) {

@@ -15,7 +15,7 @@
 				wp_nav_menu( array( 'theme_location' => 'pie', 'container' => false, 'depth' => 1 ) );
 			} else {
 				echo '<ul>';
-				foreach ( array( 'eventos' => 'Eventos', 'boxeadores' => 'Boxeadores', 'clinicas' => 'Clínicas', 'sponsors' => 'Sponsors', 'noticias' => 'Noticias', 'galeria' => 'Galería', 'nosotros' => 'Nosotros', 'contacto' => 'Contacto' ) as $a => $t ) {
+				foreach ( array( 'eventos' => 'Eventos', 'transmisiones' => 'Transmisiones', 'clinicas' => 'Clínicas', 'sponsors' => 'Sponsors', 'noticias' => 'Noticias', 'galeria' => 'Galería', 'nosotros' => 'Nosotros', 'contacto' => 'Contacto' ) as $a => $t ) {
 					echo '<li><a href="' . esc_url( cobra_t_url( $a ) ) . '">' . esc_html( $t ) . '</a></li>';
 				}
 				echo '</ul>';
@@ -56,7 +56,11 @@ if ( $wa ) :
 <?php endif; ?>
 
 <div class="cta-movil">
-	<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'proximo' ) ); ?>">Próximo evento</a>
+	<?php if ( cobra_t_en_vivo() ) : ?>
+		<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'transmisiones' ) ); ?>"><span class="punto-vivo punto-solo" aria-hidden="true"></span>Ver en vivo</a>
+	<?php else : ?>
+		<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'proximo' ) ); ?>">Próximo evento</a>
+	<?php endif; ?>
 	<a class="btn btn-borde" href="<?php echo esc_url( cobra_t_contacto_url() ); ?>">Contactar</a>
 </div>
 

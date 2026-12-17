@@ -1,7 +1,7 @@
 <?php
 /**
  * Roles: Administrador (todo) y Editor de prensa (noticias, álbumes y medios).
- * El rol Editor de WordPress también puede gestionar eventos, boxeadores y sponsors.
+ * El rol Editor de WordPress también puede gestionar eventos, combates, transmisiones y sponsors.
  */
 defined( 'ABSPATH' ) || exit;
 
