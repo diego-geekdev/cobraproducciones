@@ -9,9 +9,9 @@
 <?php wp_body_open(); ?>
 <a class="sr-only saltar" href="#contenido">Saltar al contenido</a>
 <?php
-if ( cobra_t_en_vivo() && ! is_page( 'transmisiones' ) ) :
+if ( cobra_t_en_vivo() && ! is_page( 'transmisiones' ) && ! ( is_singular( 'cobra_transmision' ) && 'vivo' === cobra_tx_estado( get_queried_object_id() ) ) ) :
 	?>
-	<a class="barra-vivo" href="<?php echo esc_url( cobra_t_url( 'transmisiones' ) ); ?>"><span class="punto-vivo">En vivo</span> <span class="barra-vivo-titulo"><?php echo esc_html( cobra_tx_titulo() ); ?></span> <strong>Ver ahora →</strong></a>
+	<a class="barra-vivo" href="<?php echo esc_url( cobra_tx_url_vivo() ); ?>"><span class="punto-vivo">En vivo</span> <span class="barra-vivo-titulo"><?php echo esc_html( cobra_tx_titulo() ); ?></span> <strong>Ver ahora →</strong></a>
 <?php endif; ?>
 <?php
 $banner = cobra_opcion( 'banner_texto' );

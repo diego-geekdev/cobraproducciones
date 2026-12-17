@@ -47,6 +47,18 @@ function cobra_registrar_tipos() {
 		'supports'           => array( 'title' ),
 	) ) );
 
+	// Cada transmisión tiene su página: /transmisiones/nombre/. La página
+	// "Transmisiones" (/transmisiones/) es la portada de la sección.
+	register_post_type( 'cobra_transmision', array_merge( $cap, array(
+		'labels'        => cobra_etiquetas( 'Transmisión', 'Transmisiones', true ),
+		'public'        => true,
+		'has_archive'   => false,
+		'rewrite'       => array( 'slug' => 'transmisiones', 'with_front' => false ),
+		'show_in_menu'  => 'cobra',
+		'supports'      => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+		'show_in_rest'  => true,
+	) ) );
+
 	if ( cobra_con_boxeadores() ) {
 		register_post_type( 'cobra_boxeador', array_merge( $cap, array(
 			'labels'        => cobra_etiquetas( 'Boxeador', 'Boxeadores' ),

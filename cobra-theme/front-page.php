@@ -67,8 +67,12 @@ $vivo       = cobra_t_en_vivo();
 		<div class="contenedor">
 			<p class="sello-vivo"><span class="punto-vivo">En vivo</span></p>
 			<h2 id="vivo-titulo"><?php echo esc_html( cobra_tx_titulo() ); ?></h2>
-			<?php cobra_t_reproductor(); ?>
-			<?php cobra_t_presenta(); ?>
+			<?php $tx_hoy = function_exists( 'cobra_tx_actual' ) ? cobra_tx_actual() : null; ?>
+			<?php cobra_t_reproductor( $tx_hoy ? $tx_hoy->ID : 0 ); ?>
+			<?php if ( $tx_hoy ) : ?>
+				<p style="margin-top:20px"><a class="btn btn-texto" href="<?php echo esc_url( get_permalink( $tx_hoy ) ); ?>">Programa, cartelera y detalles</a></p>
+			<?php endif; ?>
+			<?php cobra_t_presenta( $tx_hoy ? $tx_hoy->ID : 0 ); ?>
 		</div>
 	</section>
 <?php endif; ?>

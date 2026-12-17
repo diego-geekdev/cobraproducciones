@@ -1,9 +1,11 @@
 <?php
 /**
- * Transmisiones: Cobra › Transmisiones.
- * Canales (Twitch, Kick, YouTube, Facebook), interruptor "En vivo", próxima
- * transmisión, transmisiones anteriores y marcas que la presentan.
- * El tema lo muestra en /transmisiones/, en la portada y en la cabecera.
+ * Transmisiones.
+ * - Cobra › Transmisiones: una ficha por transmisión (fecha, evento, plataformas,
+ *   programa, relato, repetición), con su propia página /transmisiones/nombre/.
+ * - Cobra › Canales y en vivo: canales de Twitch, Kick, YouTube y Facebook,
+ *   interruptor "En vivo" y marcas que presentan.
+ * El tema lo muestra en /transmisiones/, en cada ficha, en la portada y en la cabecera.
  */
 defined( 'ABSPATH' ) || exit;
 
@@ -14,7 +16,7 @@ function cobra_tx_campos() {
 			'vivo_titulo'   => array( 'Título de la transmisión', 'text', 'Ej: Final Super 4 · en vivo desde La Cúpula' ),
 			'plataforma'    => array( 'Reproductor principal', 'select', 'El que se ve primero. Si hay más canales, el público puede cambiar.', array( 'twitch' => 'Twitch', 'kick' => 'Kick', 'youtube' => 'YouTube' ) ),
 			'youtube_video' => array( 'Enlace del en vivo de YouTube', 'url', 'Opcional. Pega el enlace del directo de hoy para mostrar exactamente ese video.' ),
-			'auto'          => array( 'Encender solo durante los eventos', 'checkbox', 'En los eventos marcados "Se transmite en vivo", el aviso se enciende 30 minutos antes de la hora del evento y se apaga 5 horas después.' ),
+			'auto'          => array( 'Encender solo según la fecha', 'checkbox', 'Para cada transmisión (y cada evento marcado "Se transmite en vivo"), el aviso se enciende 30 minutos antes de su hora y se apaga 5 horas después.' ),
 		),
 		'Canales' => array(
 			'twitch'     => array( 'Twitch', 'canal', 'Nombre del canal o enlace. Ej: cobraproducciones' ),
@@ -23,14 +25,8 @@ function cobra_tx_campos() {
 			'youtube_id' => array( 'YouTube: ID del canal', 'text', 'Opcional. Empieza con "UC". Permite mostrar el directo del canal sin pegar el enlace cada vez.' ),
 			'facebook'   => array( 'Facebook (página para los en vivo)', 'url', '' ),
 		),
-		'Próxima transmisión' => array(
-			'prox_titulo' => array( 'Título', 'text', 'Si lo dejas vacío, se muestra el próximo evento marcado "Se transmite en vivo".' ),
-			'prox_fecha'  => array( 'Fecha y hora', 'datetime', '' ),
-			'prox_texto'  => array( 'Descripción breve', 'textarea', 'Ej: Previa, pesaje y la cartelera completa con relato y comentarios.' ),
-		),
-		'Página Transmisiones' => array(
-			'presenta' => array( 'Presentado por', 'sponsors', 'Marcas que acompañan las transmisiones. Se muestran junto al reproductor.' ),
-			'videos'   => array( 'Transmisiones anteriores', 'textarea', 'Una por línea: enlace de YouTube | título. Ej: https://youtu.be/abc123 | Final Super 4 completo' ),
+		'Marcas' => array(
+			'presenta' => array( 'Presentado por', 'sponsors', 'Marcas que acompañan las transmisiones. Cada transmisión puede tener las suyas.' ),
 		),
 	);
 }
@@ -107,8 +103,8 @@ function cobra_tx_limpiar( $in ) {
 
 function cobra_tx_pagina() {
 	$o = get_option( 'cobra_tx', array() );
-	echo '<div class="wrap"><h1>Transmisiones</h1>';
-	echo '<p>Configura los canales una vez. El día del evento, marca <strong>Estamos en vivo</strong> (o usa el botón del panel de inicio) y el sitio muestra el reproductor y el aviso EN VIVO.';
+	echo '<div class="wrap"><h1>Canales y en vivo</h1>';
+	echo '<p>Configura los canales una vez. Cada transmisión se crea en <a href="' . esc_url( admin_url( 'edit.php?post_type=cobra_transmision' ) ) . '">Cobra › Transmisiones</a>. El día del evento, marca <strong>Estamos en vivo</strong> (o usa el botón del panel de inicio) y el sitio muestra el reproductor y el aviso EN VIVO.';
 	$pag = get_page_by_path( 'transmisiones' );
 	if ( $pag ) {
 		echo ' <a href="' . esc_url( get_permalink( $pag ) ) . '" target="_blank">Ver la página Transmisiones</a>.';
@@ -233,43 +229,69 @@ function cobra_tx_canales() {
 	return $c;
 }
 
-/** Evento marcado "Se transmite en vivo" que está ocurriendo ahora (para el modo automático). */
-function cobra_tx_evento_en_curso() {
+/** Publicación (transmisión o evento que se transmite) cuya hora cae en la ventana del en vivo. */
+function cobra_tx_en_ventana( $tipo ) {
 	$ahora = time();
-	$q     = get_posts( array(
-		'post_type'   => 'cobra_evento',
+	$meta  = array(
+		array( 'key' => '_cobra_ts', 'value' => array( $ahora - 5 * HOUR_IN_SECONDS, $ahora + 30 * MINUTE_IN_SECONDS ), 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ),
+	);
+	if ( 'cobra_evento' === $tipo ) {
+		$meta[] = array( 'key' => '_cobra_transmite', 'value' => '1' );
+	}
+	$q = get_posts( array(
+		'post_type'   => $tipo,
 		'numberposts' => 1,
 		'meta_key'    => '_cobra_ts',
 		'orderby'     => 'meta_value_num',
-		'order'       => 'ASC',
-		'meta_query'  => array(
-			array( 'key' => '_cobra_transmite', 'value' => '1' ),
-			array( 'key' => '_cobra_ts', 'value' => array( $ahora - 5 * HOUR_IN_SECONDS, $ahora + 30 * MINUTE_IN_SECONDS ), 'compare' => 'BETWEEN', 'type' => 'NUMERIC' ),
-		),
+		'order'       => 'DESC',
+		'meta_query'  => $meta,
 	) );
 	return $q ? $q[0] : null;
+}
+
+function cobra_tx_evento_en_curso() {
+	return cobra_tx_en_ventana( 'cobra_evento' );
+}
+
+/** La transmisión de hoy: la que está en su ventana horaria (o null). */
+function cobra_tx_actual() {
+	static $t = false;
+	if ( false === $t ) {
+		$t = cobra_tx_en_ventana( 'cobra_transmision' );
+	}
+	return $t;
 }
 
 function cobra_tx_en_vivo() {
 	if ( '1' === cobra_tx( 'en_vivo' ) ) {
 		return true;
 	}
-	return '1' === cobra_tx( 'auto' ) && cobra_tx_evento_en_curso();
+	return '1' === cobra_tx( 'auto' ) && ( cobra_tx_actual() || cobra_tx_evento_en_curso() );
 }
 
 function cobra_tx_titulo() {
 	if ( cobra_tx( 'vivo_titulo' ) ) {
 		return cobra_tx( 'vivo_titulo' );
 	}
-	$e = cobra_tx_evento_en_curso();
-	return $e ? get_the_title( $e ) : 'Cobra Producciones en vivo';
+	$t = cobra_tx_actual() ? cobra_tx_actual() : cobra_tx_evento_en_curso();
+	return $t ? get_the_title( $t ) : 'Cobra Producciones en vivo';
+}
+
+/** A dónde lleva el aviso EN VIVO: la ficha de la transmisión de hoy o la página Transmisiones. */
+function cobra_tx_url_vivo() {
+	if ( cobra_tx_actual() ) {
+		return get_permalink( cobra_tx_actual() );
+	}
+	$pag = get_page_by_path( 'transmisiones' );
+	return $pag ? get_permalink( $pag ) : home_url( '/' );
 }
 
 /**
  * Reproductores disponibles: clave => array( nombre, url del iframe ).
  * El principal va primero. Twitch exige el dominio del sitio en "parent".
+ * $tx: una transmisión, para usar su video de YouTube y sus plataformas.
  */
-function cobra_tx_reproductores() {
+function cobra_tx_reproductores( $tx = 0 ) {
 	$host = wp_parse_url( home_url(), PHP_URL_HOST );
 	$r    = array();
 	if ( cobra_tx( 'twitch' ) ) {
@@ -278,11 +300,18 @@ function cobra_tx_reproductores() {
 	if ( cobra_tx( 'kick' ) ) {
 		$r['kick'] = array( 'Kick', 'https://player.kick.com/' . rawurlencode( cobra_tx( 'kick' ) ) );
 	}
-	$yt = cobra_youtube_id( cobra_tx( 'youtube_video' ) );
+	$yt = $tx ? cobra_youtube_id( cobra_campo( $tx, 'youtube_url' ) ) : '';
+	$yt = $yt ? $yt : cobra_youtube_id( cobra_tx( 'youtube_video' ) );
 	if ( $yt ) {
 		$r['youtube'] = array( 'YouTube', 'https://www.youtube-nocookie.com/embed/' . $yt . '?autoplay=1' );
 	} elseif ( cobra_tx( 'youtube_id' ) ) {
 		$r['youtube'] = array( 'YouTube', 'https://www.youtube.com/embed/live_stream?channel=' . rawurlencode( cobra_tx( 'youtube_id' ) ) . '&autoplay=1' );
+	}
+	if ( $tx ) {
+		$elegidas = array_filter( (array) cobra_campo( $tx, 'plataformas', array() ) );
+		if ( $elegidas && array_intersect_key( $r, array_flip( $elegidas ) ) ) {
+			$r = array_intersect_key( $r, array_flip( $elegidas ) );
+		}
 	}
 	$p = cobra_tx( 'plataforma', 'twitch' );
 	if ( isset( $r[ $p ] ) ) {
@@ -291,19 +320,57 @@ function cobra_tx_reproductores() {
 	return $r;
 }
 
-/** Próxima transmisión: la cargada a mano o el próximo evento que se transmite. */
+/** Canales de una transmisión: los que eligió, o todos si no eligió ninguno. */
+function cobra_tx_canales_de( $tx ) {
+	$c        = cobra_tx_canales();
+	$elegidas = array_filter( (array) cobra_campo( $tx, 'plataformas', array() ) );
+	return $elegidas ? array_intersect_key( $c, array_flip( $elegidas ) ) : $c;
+}
+
+/** Estado de una transmisión: vivo, proxima o finalizada. */
+function cobra_tx_estado( $tx ) {
+	$actual = cobra_tx_actual();
+	if ( $actual && (int) $actual->ID === (int) $tx && cobra_tx_en_vivo() ) {
+		return 'vivo';
+	}
+	$ts = (int) get_post_meta( $tx, '_cobra_ts', true );
+	if ( ! $ts || 9999999999 === $ts || $ts > time() - 5 * HOUR_IN_SECONDS ) {
+		return 'proxima';
+	}
+	return 'finalizada';
+}
+
+function cobra_tx_ts( $tx ) {
+	$ts = (int) get_post_meta( $tx, '_cobra_ts', true );
+	return 9999999999 === $ts ? 0 : $ts;
+}
+
+/** Transmisiones próximas (más cercana primero) o anteriores (más reciente primero). */
+function cobra_tx_lista( $cuando = 'proximas', $n = 12 ) {
+	$corte = time() - 5 * HOUR_IN_SECONDS;
+	return get_posts( array(
+		'post_type'   => 'cobra_transmision',
+		'numberposts' => $n,
+		'meta_key'    => '_cobra_ts',
+		'orderby'     => 'meta_value_num',
+		'order'       => 'proximas' === $cuando ? 'ASC' : 'DESC',
+		'meta_query'  => array(
+			array( 'key' => '_cobra_ts', 'value' => $corte, 'compare' => 'proximas' === $cuando ? '>' : '<=', 'type' => 'NUMERIC' ),
+		),
+	) );
+}
+
+/** Próxima transmisión: la ficha más cercana o, si no hay, el próximo evento que se transmite. */
 function cobra_tx_proxima() {
-	if ( cobra_tx( 'prox_titulo' ) || cobra_tx( 'prox_fecha' ) ) {
-		$dt = cobra_tx( 'prox_fecha' ) ? date_create( cobra_tx( 'prox_fecha' ), wp_timezone() ) : null;
-		$ts = $dt ? $dt->getTimestamp() : 0;
-		if ( ! $ts || $ts > time() - 5 * HOUR_IN_SECONDS ) {
-			return array(
-				'titulo' => cobra_tx( 'prox_titulo', 'Próxima transmisión' ),
-				'ts'     => $ts,
-				'texto'  => cobra_tx( 'prox_texto' ),
-				'url'    => '',
-			);
-		}
+	$t = cobra_tx_lista( 'proximas', 1 );
+	if ( $t ) {
+		return array(
+			'id'     => $t[0]->ID,
+			'titulo' => get_the_title( $t[0] ),
+			'ts'     => cobra_tx_ts( $t[0]->ID ),
+			'texto'  => has_excerpt( $t[0] ) ? get_the_excerpt( $t[0] ) : '',
+			'url'    => get_permalink( $t[0] ),
+		);
 	}
 	$q = get_posts( array(
 		'post_type'   => 'cobra_evento',
@@ -321,22 +388,46 @@ function cobra_tx_proxima() {
 	}
 	$ts = (int) get_post_meta( $q[0]->ID, '_cobra_ts', true );
 	return array(
+		'id'     => 0,
 		'titulo' => get_the_title( $q[0] ),
 		'ts'     => 9999999999 === $ts ? 0 : $ts,
-		'texto'  => cobra_tx( 'prox_texto', has_excerpt( $q[0] ) ? get_the_excerpt( $q[0] ) : '' ),
+		'texto'  => has_excerpt( $q[0] ) ? get_the_excerpt( $q[0] ) : '',
 		'url'    => get_permalink( $q[0] ),
 	);
 }
 
-/** Transmisiones anteriores: lista de array( id de YouTube, título ). */
-function cobra_tx_videos() {
+/** Transmisión ligada a un evento (para enlazarla desde la ficha del evento). */
+function cobra_tx_de_evento( $evento ) {
+	$q = get_posts( array(
+		'post_type'   => 'cobra_transmision',
+		'numberposts' => 1,
+		'meta_key'    => '_cobra_evento',
+		'meta_value'  => (int) $evento, // phpcs:ignore
+	) );
+	return $q ? $q[0] : null;
+}
+
+/** Programa: lista de array( hora, qué pasa ). */
+function cobra_tx_programa( $tx ) {
 	$out = array();
-	foreach ( preg_split( '/\r\n|\r|\n/', (string) cobra_tx( 'videos' ) ) as $linea ) {
-		$partes = array_map( 'trim', explode( '|', $linea, 2 ) );
-		$id     = cobra_youtube_id( $partes[0] );
-		if ( $id ) {
-			$out[] = array( $id, isset( $partes[1] ) ? $partes[1] : '' );
+	foreach ( preg_split( '/\r\n|\r|\n/', (string) cobra_campo( $tx, 'programa' ) ) as $linea ) {
+		$linea = trim( $linea );
+		if ( '' === $linea ) {
+			continue;
 		}
+		$p     = array_map( 'trim', explode( '|', $linea, 2 ) );
+		$out[] = isset( $p[1] ) ? array( $p[0], $p[1] ) : array( '', $p[0] );
 	}
 	return $out;
+}
+
+/** Marcas que presentan: las de la transmisión o, si no tiene, las generales. */
+function cobra_tx_presenta_ids( $tx = 0 ) {
+	$ids = $tx ? array_filter( array_map( 'intval', (array) cobra_campo( $tx, 'presenta', array() ) ) ) : array();
+	return $ids ? $ids : array_filter( array_map( 'intval', (array) cobra_tx( 'presenta', array() ) ) );
+}
+
+/** Repetición: id de YouTube de una transmisión terminada. */
+function cobra_tx_repeticion( $tx ) {
+	return cobra_youtube_id( cobra_campo( $tx, 'youtube_url' ) );
 }

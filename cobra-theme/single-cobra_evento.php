@@ -85,14 +85,17 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</div>
 				<?php if ( cobra_campo( $id, 'transmite' ) && ! $fin ) : ?>
-					<?php $tx_url = cobra_campo( $id, 'transmision_url' ); ?>
+					<?php
+					$tx_url  = cobra_campo( $id, 'transmision_url' );
+					$tx_post = function_exists( 'cobra_tx_de_evento' ) ? cobra_tx_de_evento( $id ) : null;
+					?>
 					<div class="caja caja-tx">
 						<h3><?php echo cobra_t_en_vivo() ? '<span class="punto-vivo">En vivo</span>' : 'Transmisión en vivo'; // phpcs:ignore ?></h3>
 						<p class="texto-secundario" style="margin:0 0 14px">Si no puedes ir, míralo en vivo con Cobra.</p>
 						<?php if ( $tx_url ) : ?>
 							<a class="btn btn-rojo" href="<?php echo esc_url( $tx_url ); ?>" target="_blank" rel="noopener">Ver la transmisión</a>
 						<?php else : ?>
-							<a class="btn btn-rojo" href="<?php echo esc_url( cobra_t_url( 'transmisiones' ) ); ?>"><?php echo cobra_t_en_vivo() ? 'Ver en vivo ahora' : 'Ver transmisiones'; ?></a>
+							<a class="btn btn-rojo" href="<?php echo esc_url( $tx_post ? get_permalink( $tx_post ) : cobra_t_url( 'transmisiones' ) ); ?>"><?php echo cobra_t_en_vivo() ? 'Ver en vivo ahora' : ( $tx_post ? 'Ver la transmisión' : 'Ver transmisiones' ); ?></a>
 							<?php cobra_t_botones_canales(); ?>
 						<?php endif; ?>
 					</div>

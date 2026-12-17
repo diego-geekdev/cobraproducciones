@@ -82,6 +82,8 @@ function cobra_t_actual( $clave ) {
 			return is_post_type_archive( 'cobra_boxeador' ) || is_singular( 'cobra_boxeador' );
 		case 'clinicas':
 			return is_page( 'clinicas' ) || is_singular( 'cobra_clinica' );
+		case 'transmisiones':
+			return is_page( 'transmisiones' ) || is_singular( 'cobra_transmision' );
 		case 'prensa':
 			return is_page( 'prensa' ) || is_home() || is_singular( 'post' ) || is_category() || is_post_type_archive( 'cobra_album' ) || is_singular( 'cobra_album' ) || is_tax( 'cobra_tipo_album' );
 		default:
@@ -397,8 +399,8 @@ function cobra_t_canales() {
 }
 
 /** Botones a los canales. $prefijo: "Sigue a Cobra en" / "Ver en". */
-function cobra_t_botones_canales( $prefijo = '', $clase = 'btn-borde' ) {
-	$c = cobra_t_canales();
+function cobra_t_botones_canales( $prefijo = '', $clase = 'btn-borde', $canales = null ) {
+	$c = null === $canales ? cobra_t_canales() : $canales;
 	if ( ! $c ) {
 		return false;
 	}
@@ -411,8 +413,8 @@ function cobra_t_botones_canales( $prefijo = '', $clase = 'btn-borde' ) {
 }
 
 /** Reproductor en vivo con selector de plataforma (si hay más de una). */
-function cobra_t_reproductor() {
-	$r = function_exists( 'cobra_tx_reproductores' ) ? cobra_tx_reproductores() : array();
+function cobra_t_reproductor( $tx = 0 ) {
+	$r = function_exists( 'cobra_tx_reproductores' ) ? cobra_tx_reproductores( $tx ) : array();
 	if ( ! $r ) {
 		echo '<div class="reproductor reproductor-vacio"><p>La transmisión está por comenzar.</p></div>';
 		return;
@@ -440,8 +442,8 @@ function cobra_t_reproductor() {
 }
 
 /** Logos de las marcas que presentan la transmisión. */
-function cobra_t_presenta() {
-	$ids = function_exists( 'cobra_tx' ) ? array_filter( array_map( 'intval', (array) cobra_tx( 'presenta', array() ) ) ) : array();
+function cobra_t_presenta( $tx = 0 ) {
+	$ids = function_exists( 'cobra_tx_presenta_ids' ) ? cobra_tx_presenta_ids( $tx ) : array();
 	if ( ! $ids ) {
 		return;
 	}
@@ -464,7 +466,47 @@ function cobra_t_proxima_tx( $p ) {
 		echo '<p class="texto-secundario">' . esc_html( $p['texto'] ) . '</p>';
 	}
 	if ( $p['url'] ) {
-		echo '<a class="btn btn-texto" href="' . esc_url( $p['url'] ) . '">Ver el evento</a>';
+		echo '<a class="btn btn-texto" href="' . esc_url( $p['url'] ) . '">' . ( ! empty( $p['id'] ) ? 'Ver la transmisión' : 'Ver el evento' ) . '</a>';
 	}
 	echo '</div>';
+}
+
+/** Imagen de una transmisión: la destacada, la miniatura de su video o el afiche del evento. */
+function cobra_t_imagen_tx( $tx ) {
+	if ( has_post_thumbnail( $tx ) ) {
+		return get_the_post_thumbnail( $tx, 'large', array( 'alt' => '', 'loading' => 'lazy' ) );
+	}
+	$yt = function_exists( 'cobra_tx_repeticion' ) ? cobra_tx_repeticion( $tx ) : '';
+	if ( $yt ) {
+		return '<img src="' . esc_url( 'https://i.ytimg.com/vi/' . $yt . '/hqdefault.jpg' ) . '" alt="" loading="lazy" width="480" height="360">';
+	}
+	$ev = (int) cobra_campo( $tx, 'evento' );
+	if ( $ev && has_post_thumbnail( $ev ) ) {
+		return get_the_post_thumbnail( $ev, 'large', array( 'alt' => '', 'loading' => 'lazy' ) );
+	}
+	return '<img class="tx-sin-foto" src="' . esc_url( cobra_t_img( 'simbolo-rojo.png' ) ) . '" alt="">';
+}
+
+/** Sello de estado de una transmisión. */
+function cobra_t_estado_tx( $estado ) {
+	if ( 'vivo' === $estado ) {
+		echo '<span class="punto-vivo">En vivo</span>';
+		return;
+	}
+	echo '<span class="estado ' . ( 'proxima' === $estado ? 'estado-confirmado' : 'estado-finalizado' ) . '">' . ( 'proxima' === $estado ? 'Próxima' : 'Finalizada' ) . '</span>';
+}
+
+/** Tarjeta de una transmisión (listados). */
+function cobra_t_tarjeta_tx( $tx ) {
+	$estado = cobra_tx_estado( $tx->ID );
+	$ts     = cobra_tx_ts( $tx->ID );
+	$rep    = 'finalizada' === $estado && cobra_tx_repeticion( $tx->ID );
+	echo '<a class="tarjeta-tx" href="' . esc_url( get_permalink( $tx ) ) . '">';
+	echo '<span class="video-foto">' . cobra_t_imagen_tx( $tx->ID ) . ( $rep || 'vivo' === $estado ? '<span class="video-play" aria-hidden="true"></span>' : '' ) . '</span>'; // phpcs:ignore
+	echo '<span class="tarjeta-tx-cuerpo">';
+	cobra_t_estado_tx( $estado );
+	echo '<span class="video-titulo">' . esc_html( get_the_title( $tx ) ) . '</span>';
+	echo '<span class="fecha">' . esc_html( $ts ? ucfirst( wp_date( 'j \d\e F Y · H:i', $ts ) ) : 'Fecha por anunciar' ) . '</span>';
+	echo '<span class="ver">' . ( $rep ? 'Ver repetición' : ( 'vivo' === $estado ? 'Ver en vivo' : 'Ver detalles' ) ) . '</span>';
+	echo '</span></a>';
 }

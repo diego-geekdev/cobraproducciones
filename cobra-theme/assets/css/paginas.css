@@ -116,3 +116,22 @@
 .abrir-app a { color: var(--blanco); font-weight: 600; }
 .abrir-app a:hover { color: var(--rojo); }
 .en-vivo .presenta { margin-top: 36px; }
+
+/* =============================================================================
+   v1.3 · Ficha de transmisión y listados
+   ============================================================================= */
+.tarjeta-tx { display: flex; flex-direction: column; text-decoration: none; background: var(--carbon); border: 1px solid var(--linea); transition: border-color .2s; }
+.tarjeta-tx:hover { border-color: var(--rojo); }
+.tarjeta-tx .video-foto img.tx-sin-foto { object-fit: contain; padding: 18%; opacity: .5; }
+.tarjeta-tx-cuerpo { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 20px 20px; }
+.tarjeta-tx .video-titulo { margin: 4px 0 0; font-family: var(--f-titulo); font-size: 24px; line-height: 1.1; text-transform: uppercase; }
+.tarjeta-tx .fecha { color: var(--gris); font-size: 15px; }
+.tarjeta-tx .ver { margin-top: 6px; font-weight: 600; color: var(--blanco); border-bottom: 2px solid var(--rojo); }
+.tx-portada { aspect-ratio: 16 / 9; overflow: hidden; background: var(--grafito); border: 1px solid var(--linea); margin-bottom: 24px; }
+.tx-portada img { width: 100%; height: 100%; object-fit: cover; }
+.tx-portada img.tx-sin-foto { object-fit: contain; padding: 15%; opacity: .5; }
+.programa { list-style: none; margin: 0 0 32px; padding: 0; border-top: 1px solid var(--linea); }
+.programa li { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+.programa-hora { font-family: var(--f-titulo); font-size: 22px; color: var(--rojo); line-height: 1.1; }
+.cabeza-ficha .punto-vivo { font-size: 14px; }
+.caja-tx .btn-rojo { width: 100%; margin-bottom: 4px; }

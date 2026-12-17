@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'COBRA_TEMA_VERSION', '1.2.0' );
+define( 'COBRA_TEMA_VERSION', '1.3.0' );
 
 require_once get_template_directory() . '/inc/opciones.php';
 require_once get_template_directory() . '/inc/plantilla.php';

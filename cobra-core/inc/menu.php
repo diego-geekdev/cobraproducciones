@@ -12,6 +12,7 @@ function cobra_menu_orden() {
 		'cobra',
 		'edit.php?post_type=cobra_evento',
 		'edit.php?post_type=cobra_combate',
+		'edit.php?post_type=cobra_transmision',
 		'cobra-transmisiones',
 		'edit.php?post_type=cobra_boxeador',
 		'edit.php?post_type=cobra_clinica',
@@ -43,7 +44,7 @@ add_action( 'admin_menu', function () {
 }, 9 );
 
 add_action( 'admin_menu', function () {
-	add_submenu_page( 'cobra', 'Transmisiones', 'Transmisiones', 'edit_cobra_items', 'cobra-transmisiones', 'cobra_tx_pagina' );
+	add_submenu_page( 'cobra', 'Canales y en vivo', 'Canales y en vivo', 'edit_cobra_items', 'cobra-transmisiones', 'cobra_tx_pagina' );
 	add_submenu_page( 'cobra', 'Noticias', 'Noticias', 'edit_posts', 'edit.php' );
 	add_submenu_page( 'cobra', 'Listas y categorías', 'Listas', 'edit_posts', 'cobra-listas', 'cobra_listas_pagina' );
 	add_submenu_page( 'cobra', 'Ajustes de Cobra', 'Ajustes', 'manage_options', 'cobra-ajustes', 'cobra_ajustes_pagina' );
@@ -68,7 +69,7 @@ add_action( 'admin_menu', function () {
 
 	if ( function_exists( 'cobra_tx_en_vivo' ) && cobra_tx_en_vivo() ) {
 		foreach ( $submenu['cobra'] as $i => $item ) {
-			if ( 'cobra-transmisiones' === $item[2] ) {
+			if ( 'edit.php?post_type=cobra_transmision' === $item[2] ) {
 				$submenu['cobra'][ $i ][0] .= ' <span class="awaiting-mod" style="background:#e60613">En vivo</span>'; // phpcs:ignore
 			}
 		}
@@ -169,6 +170,7 @@ function cobra_panel_accesos() {
 	return array(
 		array( 'cobra_evento', 'Eventos', 'Veladas, fechas, lugar, entradas y cartelera.', 'Agregar evento' ),
 		array( 'cobra_combate', 'Combates', 'Cada pelea de la cartelera con su resultado.', 'Agregar combate' ),
+		array( 'cobra_transmision', 'Transmisiones', 'Cada transmisión con su página: fecha, plataformas, programa y repetición.', 'Agregar transmisión' ),
 		array( 'cobra_boxeador', 'Boxeadores', 'Perfiles, récord previo y redes.', 'Agregar boxeador' ),
 		array( 'cobra_clinica', 'Clínicas', 'Clínicas realizadas y por realizar.', 'Agregar clínica' ),
 		array( 'cobra_sponsor', 'Sponsors', 'Logos y enlaces de las marcas.', 'Agregar sponsor' ),
@@ -222,7 +224,7 @@ function cobra_panel_pagina() {
 		} else {
 			echo '<p>' . ( cobra_tx_canales() ? 'Canales listos.' : 'Configura los canales de Twitch, Kick y YouTube.' ) . '</p>';
 		}
-		echo '<div class="cp-acciones"><a class="button' . ( $manual ? '' : ' button-primary' ) . '" href="' . esc_url( cobra_tx_url_interruptor() ) . '">' . ( $manual ? 'Apagar en vivo' : 'Encender en vivo' ) . '</a><a class="button" href="' . esc_url( admin_url( 'admin.php?page=cobra-transmisiones' ) ) . '">Configurar</a></div></div>';
+		echo '<div class="cp-acciones"><a class="button' . ( $manual ? '' : ' button-primary' ) . '" href="' . esc_url( cobra_tx_url_interruptor() ) . '">' . ( $manual ? 'Apagar en vivo' : 'Encender en vivo' ) . '</a><a class="button" href="' . esc_url( admin_url( 'post-new.php?post_type=cobra_transmision' ) ) . '">Nueva transmisión</a><a class="button" href="' . esc_url( admin_url( 'admin.php?page=cobra-transmisiones' ) ) . '">Canales</a></div></div>';
 	}
 	if ( current_user_can( 'cobra_ver_solicitudes' ) ) {
 		$n = cobra_solicitudes_nuevas();

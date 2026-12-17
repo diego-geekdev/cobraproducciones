@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Cobra Core
  * Description: Contenido de Cobra Producciones: eventos, combates, transmisiones, clínicas, sponsors, álbumes y solicitudes. Formularios y datos estructurados.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: GeekDev
  * Author URI: https://geekdev.cl
  * Text Domain: cobra-core
@@ -11,7 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COBRA_CORE_VERSION', '1.2.0' );
+define( 'COBRA_CORE_VERSION', '1.3.0' );
 define( 'COBRA_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'COBRA_CORE_URL', plugin_dir_url( __FILE__ ) );
 

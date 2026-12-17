@@ -77,6 +77,20 @@ function cobra_campos_definicion() {
 				'orden'     => array( 'Orden en la portada', 'number', 'Menor número aparece primero.' ),
 			),
 		),
+		'cobra_transmision' => array(
+			'titulo' => 'Datos de la transmisión',
+			'campos' => array(
+				'fecha'       => array( 'Fecha y hora', 'datetime', 'Cuándo empieza la transmisión. Si está vacía: "Fecha por anunciar".' ),
+				'evento'      => array( 'Evento que se transmite', 'post', 'Muestra su cartelera en la página de la transmisión.', 'cobra_evento' ),
+				'plataformas' => array( 'Plataformas', 'checks', 'Dónde se verá. Los canales se configuran en Cobra › Canales y en vivo.', array( 'twitch' => 'Twitch', 'kick' => 'Kick', 'youtube' => 'YouTube', 'facebook' => 'Facebook' ) ),
+				'youtube_url' => array( 'Video de YouTube', 'url', 'El enlace del directo o de la repetición. Se muestra en la página cuando termina.' ),
+				'enlace'      => array( 'Enlace especial', 'url', 'Opcional, por ejemplo un pago por evento.' ),
+				'relato'      => array( 'Relato', 'text', 'Quién narra. Ej: Cristián "La Cobra" Salas' ),
+				'comentarios' => array( 'Comentarios', 'text', 'Quiénes comentan.' ),
+				'programa'    => array( 'Programa', 'textarea', 'Una línea por bloque: hora | qué pasa. Ej: 19:00 | Previa y pesaje' ),
+				'presenta'    => array( 'Presentado por', 'posts', 'Marcas de esta transmisión. Si no eliges, se usan las de Cobra › Canales y en vivo.', 'cobra_sponsor' ),
+			),
+		),
 		'cobra_clinica'  => array(
 			'titulo' => 'Datos de la clínica',
 			'campos' => array(
@@ -178,6 +192,12 @@ function cobra_campos_render( $post ) {
 				echo $lista ? '' : '<em>Aún no hay sponsors cargados.</em>';
 				echo '</div>';
 				break;
+			case 'checks':
+				$sel = (array) $valor;
+				foreach ( $c[3] as $k => $t ) {
+					echo '<label style="margin-right:16px"><input type="checkbox" name="' . esc_attr( $nombre ) . '[]" value="' . esc_attr( $k ) . '" ' . checked( in_array( $k, $sel, true ), true, false ) . '> ' . esc_html( $t ) . '</label>';
+				}
+				break;
 			case 'galeria':
 				$ids = array_filter( array_map( 'intval', explode( ',', (string) $valor ) ) );
 				echo '<div class="cobra-galeria" data-cobra-galeria>';
@@ -231,6 +251,9 @@ add_action( 'save_post', function ( $post_id, $post ) {
 			case 'posts':
 				$v = array_values( array_filter( array_map( 'absint', (array) $v ) ) );
 				break;
+			case 'checks':
+				$v = array_values( array_intersect( array_keys( $c[3] ), (array) $v ) );
+				break;
 			case 'galeria':
 				$v = implode( ',', array_filter( array_map( 'absint', explode( ',', (string) $v ) ) ) );
 				break;
@@ -247,7 +270,7 @@ add_action( 'save_post', function ( $post_id, $post ) {
 		}
 	}
 	// Fecha como timestamp para ordenar y separar próximos/realizados.
-	if ( 'cobra_evento' === $post->post_type ) {
+	if ( in_array( $post->post_type, array( 'cobra_evento', 'cobra_transmision' ), true ) ) {
 		$f = cobra_campo( $post_id, 'fecha' );
 		if ( $f ) {
 			$dt = date_create( $f, wp_timezone() );

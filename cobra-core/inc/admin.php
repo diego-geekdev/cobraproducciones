@@ -28,6 +28,27 @@ add_action( 'pre_get_posts', function ( $q ) {
 	}
 } );
 
+/* Transmisiones */
+add_filter( 'manage_cobra_transmision_posts_columns', function ( $c ) {
+	return array_slice( $c, 0, 2 ) + array( 'cobra_fecha' => 'Fecha', 'cobra_estado' => 'Estado', 'cobra_evento' => 'Evento' ) + $c;
+} );
+add_action( 'manage_cobra_transmision_posts_custom_column', function ( $col, $id ) {
+	if ( 'cobra_fecha' === $col ) {
+		$ts = cobra_tx_ts( $id );
+		echo esc_html( $ts ? wp_date( 'j M Y, H:i', $ts ) : 'Por anunciar' );
+	} elseif ( 'cobra_estado' === $col ) {
+		$e = cobra_tx_estado( $id );
+		echo 'vivo' === $e ? '<strong style="color:#e60613">● En vivo</strong>' : esc_html( 'proxima' === $e ? 'Próxima' : 'Finalizada' . ( cobra_tx_repeticion( $id ) ? ' · con repetición' : '' ) );
+	} elseif ( 'cobra_evento' === $col ) {
+		$ev = (int) cobra_campo( $id, 'evento' );
+		echo $ev ? esc_html( get_the_title( $ev ) ) : '—';
+	}
+}, 10, 2 );
+add_filter( 'manage_edit-cobra_transmision_sortable_columns', function ( $c ) {
+	$c['cobra_fecha'] = 'cobra_fecha';
+	return $c;
+} );
+
 /* Combates */
 add_filter( 'manage_cobra_combate_posts_columns', function ( $c ) {
 	return array_slice( $c, 0, 2 ) + array( 'cobra_evento' => 'Evento', 'cobra_tipo' => 'Tipo', 'cobra_resultado' => 'Resultado' ) + $c;

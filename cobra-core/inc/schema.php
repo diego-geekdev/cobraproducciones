@@ -105,6 +105,28 @@ add_action( 'wp_head', function () {
 		if ( $rivales ) {
 			$datos['competitor'] = array_values( $rivales );
 		}
+	} elseif ( is_singular( 'cobra_transmision' ) ) {
+		$id    = get_queried_object_id();
+		$datos = array(
+			'@type'           => 'BroadcastEvent',
+			'name'            => get_the_title( $id ),
+			'url'             => get_permalink( $id ),
+			'isLiveBroadcast' => true,
+			'publishedBy'     => array( '@type' => 'SportsOrganization', 'name' => get_bloginfo( 'name' ), 'url' => home_url( '/' ) ),
+		);
+		if ( cobra_tx_ts( $id ) ) {
+			$datos['startDate'] = wp_date( 'c', cobra_tx_ts( $id ) );
+		}
+		if ( has_excerpt( $id ) ) {
+			$datos['description'] = get_the_excerpt( $id );
+		}
+		if ( has_post_thumbnail( $id ) ) {
+			$datos['image'] = get_the_post_thumbnail_url( $id, 'large' );
+		}
+		$ev = (int) cobra_campo( $id, 'evento' );
+		if ( $ev && get_post( $ev ) ) {
+			$datos['broadcastOfEvent'] = array( '@type' => 'SportsEvent', 'name' => get_the_title( $ev ), 'url' => get_permalink( $ev ) );
+		}
 	} elseif ( is_singular( 'cobra_boxeador' ) ) {
 		$id    = get_queried_object_id();
 		$datos = cobra_schema_persona( $id );

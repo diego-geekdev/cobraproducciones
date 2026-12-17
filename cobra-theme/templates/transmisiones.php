@@ -2,13 +2,16 @@
 /**
  * Template Name: Transmisiones
  * En vivo: reproductor (Twitch, Kick o YouTube) con selector de plataforma.
- * Sin transmisión: próxima transmisión, canales para seguir y transmisiones anteriores.
+ * Sin transmisión: próxima transmisión, canales para seguir.
+ * Debajo: próximas transmisiones y anteriores, cada una con su página.
  */
 defined( 'ABSPATH' ) || exit;
 get_header();
 $vivo    = cobra_t_en_vivo();
 $proxima = function_exists( 'cobra_tx_proxima' ) ? cobra_tx_proxima() : null;
-$videos  = function_exists( 'cobra_tx_videos' ) ? cobra_tx_videos() : array();
+$actual  = function_exists( 'cobra_tx_actual' ) ? cobra_tx_actual() : null;
+$proximas   = function_exists( 'cobra_tx_lista' ) ? cobra_tx_lista( 'proximas', 6 ) : array();
+$anteriores = function_exists( 'cobra_tx_lista' ) ? cobra_tx_lista( 'anteriores', 9 ) : array();
 while ( have_posts() ) :
 	the_post();
 	get_template_part( 'template-parts/cabeza-pagina' );
@@ -19,8 +22,11 @@ while ( have_posts() ) :
 			<div class="contenedor">
 				<p class="sello-vivo"><span class="punto-vivo">En vivo</span></p>
 				<h2 id="vivo-titulo"><?php echo esc_html( cobra_tx_titulo() ); ?></h2>
-				<?php cobra_t_reproductor(); ?>
-				<?php cobra_t_presenta(); ?>
+				<?php cobra_t_reproductor( $actual ? $actual->ID : 0 ); ?>
+				<?php if ( $actual ) : ?>
+					<p style="margin-top:20px"><a class="btn btn-texto" href="<?php echo esc_url( get_permalink( $actual ) ); ?>">Programa, cartelera y detalles</a></p>
+				<?php endif; ?>
+				<?php cobra_t_presenta( $actual ? $actual->ID : 0 ); ?>
 			</div>
 		</section>
 	<?php else : ?>
@@ -53,8 +59,23 @@ while ( have_posts() ) :
 		</section>
 	<?php endif; ?>
 
-	<?php if ( $videos ) : ?>
-		<section class="seccion oscura" aria-labelledby="anteriores-titulo">
+	<?php if ( count( $proximas ) > 1 ) : ?>
+		<section class="seccion oscura" aria-labelledby="proximas-tx">
+			<div class="contenedor">
+				<div class="seccion-cabeza"><h2 id="proximas-tx">Próximas transmisiones</h2></div>
+				<div class="grilla-videos">
+					<?php
+					foreach ( $proximas as $t ) {
+						cobra_t_tarjeta_tx( $t );
+					}
+					?>
+				</div>
+			</div>
+		</section>
+	<?php endif; ?>
+
+	<?php if ( $anteriores ) : ?>
+		<section class="seccion<?php echo count( $proximas ) > 1 ? '' : ' oscura'; ?>" aria-labelledby="anteriores-titulo">
 			<div class="contenedor">
 				<div class="seccion-cabeza">
 					<div>
@@ -67,18 +88,17 @@ while ( have_posts() ) :
 					<?php endif; ?>
 				</div>
 				<div class="grilla-videos">
-					<?php foreach ( $videos as $v ) : ?>
-						<a class="tarjeta-video" href="<?php echo esc_url( 'https://www.youtube.com/watch?v=' . $v[0] ); ?>" target="_blank" rel="noopener">
-							<span class="video-foto"><img src="<?php echo esc_url( 'https://i.ytimg.com/vi/' . $v[0] . '/hqdefault.jpg' ); ?>" alt="" loading="lazy" width="480" height="360"><span class="video-play" aria-hidden="true"></span></span>
-							<span class="video-titulo"><?php echo esc_html( $v[1] ? $v[1] : 'Ver transmisión' ); ?></span>
-						</a>
-					<?php endforeach; ?>
+					<?php
+					foreach ( $anteriores as $t ) {
+						cobra_t_tarjeta_tx( $t );
+					}
+					?>
 				</div>
 			</div>
 		</section>
 	<?php endif; ?>
 
-	<section class="seccion<?php echo $videos ? '' : ' oscura'; ?> banda-cta" aria-labelledby="tx-marcas">
+	<section class="seccion oscura banda-cta" aria-labelledby="tx-marcas">
 		<div class="contenedor">
 			<h2 id="tx-marcas"><?php echo esc_html( cobra_opcion( 'tx_marcas' ) ); ?></h2>
 			<p class="texto-secundario"><?php echo esc_html( cobra_opcion( 'tx_marcas_texto' ) ); ?></p>

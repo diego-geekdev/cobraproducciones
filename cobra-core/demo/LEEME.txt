@@ -1,2 +1,3 @@
-Imágenes del prototipo v4 que usa "Cobra › Ajustes › Cargar contenido inicial".
-Se copian a la Biblioteca de medios una sola vez. Se pueden borrar de aquí cuando el sitio tenga su contenido real.
+Afiches oficiales y fotos de las veladas (Drive de Cobra Producciones) que usa
+"Cobra › Ajustes › Cargar contenido de Cobra". Se copian a la Biblioteca de medios
+una sola vez. Se pueden borrar de aquí cuando el sitio ya tenga su contenido cargado.
